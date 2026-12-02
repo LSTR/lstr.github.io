@@ -839,6 +839,7 @@
     .pcard .phl {
       list-style: none;
       display: grid;
+      align-content: start;
       gap: 0.45rem;
       flex: 1;
     }
@@ -1125,6 +1126,100 @@
       to   { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0) scale(1); filter: blur(0); }
     }
 
+    /* ═══════════════ DEMO BUTTONS + POPUP ═══════════════ */
+    .pactions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .pdemo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1.05rem 0.5rem 0.5rem;
+      border-radius: 99px;
+      border: 1px solid rgba(139, 92, 246, 0.5);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(34, 211, 238, 0.12));
+      color: var(--text);
+      font: 700 0.85rem var(--font-body);
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: border-color 0.35s, color 0.35s;
+    }
+    .pdemo::before {            /* gradient wipes in from the left on hover */
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--grad);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      transition: transform 0.5s var(--ease-out);
+    }
+    .pdemo .play {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--grad);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(139, 92, 246, 0.5);
+    }
+    .pdemo .play svg { width: 11px; height: 11px; fill: #fff; margin-left: 2px; }
+    .pdemo small { font-weight: 500; letter-spacing: 0; font-size: 0.74rem; color: var(--text-dim); }
+    .pdemo:hover { border-color: transparent; }
+    .pdemo:hover::before { transform: scaleX(1); }
+    .pdemo:hover small { color: rgba(255, 255, 255, 0.85); }
+    .pdemo:hover .play { background: #fff; box-shadow: none; }
+    .pdemo:hover .play svg { fill: #6d4ae0; }
+    .pdemo .play, .pdemo .play svg { transition: background 0.35s, fill 0.35s, box-shadow 0.35s; }
+    .pdemo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+
+    .demo-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: clamp(0.6rem, 3vw, 2rem); }
+    .demo-modal[hidden] { display: none; }
+    .demo-panel {
+      position: relative;
+      width: min(1100px, 100%);
+      height: min(88vh, 780px);
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      box-shadow: 0 50px 120px -20px rgba(0, 0, 0, 0.85), 0 0 80px rgba(139, 92, 246, 0.14);
+      animation: lb-in 0.5s var(--ease-out);
+    }
+    .demo-bar { display: flex; align-items: center; gap: 0.8rem; padding: 0.6rem 0.7rem 0.6rem 1.1rem; border-bottom: 1px solid var(--border); }
+    .demo-bar b { font-family: var(--font-display); font-weight: 800; letter-spacing: 0.14em; }
+    .demo-tag {
+      font-size: 0.7rem; padding: 0.2rem 0.6rem; border-radius: 99px;
+      border: 1px solid rgba(139, 92, 246, 0.45); color: var(--text-dim);
+    }
+    .demo-bar a { margin-left: auto; font-size: 0.82rem; color: var(--text-dim); text-decoration: none; white-space: nowrap; }
+    .demo-bar a:hover { color: var(--text); }
+    .demo-close {
+      width: 36px; height: 36px; flex: none;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: grid; place-items: center;
+      transition: background 0.25s, transform 0.25s;
+    }
+    .demo-close:hover { background: rgba(139, 92, 246, 0.4); transform: scale(1.08); }
+    .demo-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+    .demo-frame { position: relative; flex: 1; min-height: 0; background: var(--bg); }
+    .demo-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .demo-loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg); transition: opacity 0.4s; z-index: 1; }
+    .demo-loading.done { opacity: 0; pointer-events: none; }
+    .spinner { width: 34px; height: 34px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.1); border-top-color: var(--violet); animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 720px) {
+      .demo-modal { padding: 0; }
+      .demo-panel { height: 100%; border-radius: 0; border: 0; }
+      .demo-tag { display: none; }
+    }
+
     /* ═══════════════ EXTRA MOTION ═══════════════ */
     /* project bullets cascade in after their card */
     .pcard.in .phl li {
@@ -1167,21 +1262,6 @@
     .orbit-core::after { animation-delay: 1.6s; }
     @keyframes core-ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.3); opacity: 0; } }
 
-    /* trailing ring around the native cursor (fine pointers only; created by JS) */
-    .cursor-ring {
-      position: fixed;
-      top: 0; left: 0;
-      width: 34px; height: 34px;
-      border: 1.5px solid rgba(167, 139, 250, 0.55);
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 200;
-      opacity: 0;
-      transition: opacity 0.3s, scale 0.3s var(--ease-out), background 0.3s, border-color 0.3s;
-    }
-    .cursor-ring.on { opacity: 1; }
-    .cursor-ring.hot { scale: 1.7; background: rgba(139, 92, 246, 0.12); border-color: rgba(34, 211, 238, 0.7); }
-    .cursor-ring.down { scale: 0.8; }
 
     /* ═══════════════ RESPONSIVE ═══════════════ */
     @media (max-width: 980px) {
@@ -1205,7 +1285,6 @@
     /* Respect users who prefer less motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
-      .cursor-ring { display: none; }
       .nav.hide { transform: none; }
       html { scroll-behavior: auto; }
       html.js-ready .reveal { opacity: 1 !important; transform: none; }
@@ -1258,7 +1337,7 @@
       <div class="container hero-inner">
 
         <div class="hero-text" id="hero-text">
-          <div class="badge reveal" style="--d: 0.2s;"><span class="dot"></span> Available for high-impact projects</div>
+          <div class="badge reveal" style="--d: 0.2s;"><span class="dot"></span> Open to high-impact projects &amp; teams</div>
           <h1 aria-label="Building Premium Mobile Experiences.">
             <span class="w" style="--i:0"><span>Building</span></span>
             <span class="w" style="--i:1"><span><span class="grad-text">Premium</span></span></span><br>
@@ -1275,9 +1354,9 @@
               View My Work
               <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
             </a>
-            <a href="https://github.com/LSTR" target="_blank" rel="noopener" class="btn btn-ghost">
-              <img src="./src/assets/icons/github.svg" alt="">
-              GitHub
+            <a href="https://www.linkedin.com/in/lester-narvasta-ramirez/" target="_blank" rel="noopener" class="btn btn-ghost">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>
+              Connect on LinkedIn
             </a>
           </div>
         </div>
@@ -1379,7 +1458,7 @@
               <li>Real-time order &amp; delivery tracking with GraphQL data layers</li>
               <li>Thermal printer &amp; POS integrations, offline-first reliability</li>
             </ul>
-            <div class="pmetric">400+ businesses · 99.9% platform stability</div>
+            <div class="pmetric">400+ businesses</div>
             <div class="ptags">
               <span>Kotlin</span><span>Jetpack Compose</span><span>GraphQL</span><span>Firebase</span>
             </div>
@@ -1409,6 +1488,14 @@
             <div class="pmetric">Real-time metrics from connected hardware</div>
             <div class="ptags">
               <span>Kotlin</span><span>BLE</span><span>Apple Watch</span><span>Polar SDK</span>
+            </div>
+            <!-- DEMO BUTTONS: add one <button class="pdemo"> per demo. data-demo = path to the demo HTML,
+                 data-demo-mode = "page" (opens the file in a new tab) or "modal" (popup over this page). -->
+            <div class="pactions">
+              <button class="pdemo" type="button" data-demo="./demos/bolt/index.html" data-demo-title="BOLT" data-demo-mode="page">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
+                <span class="pdemo-name">BOLT</span> <small>Start demo</small>
+              </button>
             </div>
           </article>
 
@@ -1537,6 +1624,23 @@
         <a id="lightbox-link" href="" target="_blank" rel="noopener">Open full size ↗</a>
       </figcaption>
     </figure>
+  </div>
+
+  <!-- ═══════════════ DEMO POPUP (loads a demo HTML file in an iframe) ═══════════════ -->
+  <div class="demo-modal" id="demo-modal" role="dialog" aria-modal="true" aria-labelledby="demo-title" hidden>
+    <div class="lightbox-backdrop" data-close></div>
+    <div class="demo-panel">
+      <div class="demo-bar">
+        <b id="demo-title"></b>
+        <span class="demo-tag">Demo</span>
+        <a id="demo-link" href="" target="_blank" rel="noopener">Open in new tab ↗</a>
+        <button class="demo-close" data-close aria-label="Close demo"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
+      </div>
+      <div class="demo-frame">
+        <div class="demo-loading" id="demo-loading" aria-hidden="true"><span class="spinner"></span></div>
+        <iframe id="demo-iframe" title="Interactive demo" allow="bluetooth; fullscreen; clipboard-write" loading="lazy"></iframe>
+      </div>
+    </div>
   </div>
 
   <footer>
@@ -1833,7 +1937,6 @@
     /* ═════════ Pointer: spotlight + parallax + custom cursor hook ═════════ */
     var spot = $('.spotlight');
     var ptrX = 0, ptrY = 0, ptrPending = false;
-    var ringMove = null;
     function flushPointer() {
       ptrPending = false;
       spot.style.setProperty('--mx', ptrX + 'px');
@@ -1847,7 +1950,6 @@
       cursorY = e.clientY * DPR;
       ptrX = e.clientX; ptrY = e.clientY;
       if (!ptrPending) { ptrPending = true; requestAnimationFrame(flushPointer); }
-      if (ringMove) ringMove(e);
     }, { passive: true });
     root.addEventListener('mouseleave', function () { cursorX = cursorY = -1e9; });
 
@@ -2056,6 +2158,57 @@
       if (e.key === 'Escape' && !lb.hidden) closeLightbox();
     });
 
+    /* ═════════ Demo popup: loads a demo HTML file into an iframe ═════════ */
+    var dm = $('#demo-modal');
+    var dmPanel = dm.querySelector('.demo-panel');
+    var dmFrame = $('#demo-iframe');
+    var dmTitle = $('#demo-title');
+    var dmLink = $('#demo-link');
+    var dmLoad = $('#demo-loading');
+    var dmLast = null;
+
+    dmFrame.addEventListener('load', function () {
+      if (dmFrame.getAttribute('src')) dmLoad.classList.add('done');
+    });
+    function openDemo(url, title, from) {
+      if (from && !reducedMotion) {
+        var r = from.getBoundingClientRect();
+        var w = Math.min(1100, window.innerWidth * 0.94);
+        dmPanel.style.setProperty('--lb-s', Math.max(0.2, Math.min(1, r.width / w)).toFixed(3));
+        dmPanel.style.setProperty('--lb-dx', (r.left + r.width / 2 - window.innerWidth / 2).toFixed(1) + 'px');
+        dmPanel.style.setProperty('--lb-dy', (r.top + r.height / 2 - window.innerHeight / 2).toFixed(1) + 'px');
+      }
+      dmTitle.textContent = title;
+      dmLink.href = url;
+      dmLoad.classList.remove('done');
+      dmFrame.setAttribute('title', title + ' — interactive demo');
+      dmFrame.setAttribute('src', url);
+      dmLast = document.activeElement;
+      dm.hidden = false;
+      document.body.style.overflow = 'hidden';
+      dm.querySelector('.demo-close').focus();
+    }
+    function closeDemo() {
+      dm.hidden = true;
+      dmFrame.removeAttribute('src'); // stops the demo (timers, Bluetooth, audio)
+      document.body.style.overflow = '';
+      if (dmLast) dmLast.focus();
+    }
+    document.querySelectorAll('.pdemo').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var url = btn.getAttribute('data-demo');
+        var title = btn.getAttribute('data-demo-title') || 'Demo';
+        if (btn.getAttribute('data-demo-mode') === 'page') window.open(url, '_blank', 'noopener');
+        else openDemo(url, title, btn);
+      });
+    });
+    dm.addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) closeDemo();
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !dm.hidden) closeDemo();
+    });
+
     if (reducedMotion) return; // everything below is motion / pointer-driven
 
     /* ═════════ Phone screen comes alive: steps count up, then tick live ═════════ */
@@ -2155,31 +2308,6 @@
       });
       el.addEventListener('pointerleave', function () { el.style.translate = ''; });
     });
-
-    /* ═════════ Cursor ring (native cursor stays; ring trails it and grows over links) ═════════ */
-    var ring = document.createElement('div');
-    ring.className = 'cursor-ring';
-    ring.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(ring);
-    var rx = 0, ry = 0, rtx = 0, rty = 0, ringRaf = 0;
-    function ringLoop() {
-      rx += (rtx - rx) * 0.22;
-      ry += (rty - ry) * 0.22;
-      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0) translate(-50%,-50%)';
-      if (Math.abs(rtx - rx) > 0.2 || Math.abs(rty - ry) > 0.2) ringRaf = requestAnimationFrame(ringLoop);
-      else ringRaf = 0;
-    }
-    ringMove = function (e) {
-      if (!ring.classList.contains('on')) { rx = rtx = e.clientX; ry = rty = e.clientY; ring.classList.add('on'); }
-      rtx = e.clientX; rty = e.clientY;
-      if (!ringRaf) ringRaf = requestAnimationFrame(ringLoop);
-    };
-    document.addEventListener('pointerover', function (e) {
-      ring.classList.toggle('hot', !!(e.target.closest && e.target.closest('a, button, .tilt')));
-    });
-    document.addEventListener('pointerdown', function () { ring.classList.add('down'); });
-    document.addEventListener('pointerup', function () { ring.classList.remove('down'); });
-    root.addEventListener('mouseleave', function () { ring.classList.remove('on'); });
   })();
   </script>
 </body>
