@@ -10,7 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="./src/assets/icons/favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id=%22g%22%20x1=%220%22%20y1=%220%22%20x2=%221%22%20y2=%221%22%3E%3Cstop%20offset=%220%22%20stop-color=%22%238b5cf6%22/%3E%3Cstop%20offset=%221%22%20stop-color=%22%2322d3ee%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22url(%23g)%22/%3E%3Cg%20transform=%22translate(12%2012)%20scale(1.25)%22%20fill=%22none%22%20stroke=%22%23fff%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22%3E%3Cpath%20stroke-width=%222.4%22%20d=%22M11%202H21A6%206%200%200%201%2027%208V24A6%206%200%200%201%2021%2030H11A6%206%200%200%201%205%2024V8A6%206%200%200%201%2011%202Z%22/%3E%3Cpath%20stroke-width=%222.6%22%20d=%22M10.5%2010V20.5H16%22/%3E%3Ccircle%20cx=%2216%22%20cy=%2220.5%22%20r=%221.7%22%20fill=%22%23fff%22%20stroke=%22none%22/%3E%3Cpath%20stroke-width=%222%22%20d=%22M16%2017A3.5%203.5%200%200%201%2019.5%2020.5%22/%3E%3Cpath%20stroke-width=%222%22%20d=%22M16%2013.5A7%207%200%200%201%2023%2020.5%22/%3E%3C/g%3E%3C/svg%3E">
+  <meta name="theme-color" content="#05060f">
   <link rel="canonical" href="https://lester.is-a.dev/">
 
   <meta property="og:title" content="Lester Narvasta | Mobile Engineer">
@@ -61,7 +62,7 @@
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 
     body {
       background: var(--bg);
@@ -141,22 +142,66 @@
     main, header, footer { position: relative; z-index: 1; }
 
     /* ═══════════════ NAV ═══════════════ */
+    /* Floating glass capsule: the header is transparent, the pill carries the blur.
+       It condenses on scroll, hides on scroll-down and returns on scroll-up. */
     .nav {
       position: fixed;
       top: 0; left: 0; right: 0;
       z-index: 50;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(5, 6, 15, 0.55);
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.4s;
+      padding-top: 12px;
+      pointer-events: none;
+      transition: transform 0.55s var(--ease-out);
+      animation: nav-in 0.9s var(--ease-out) backwards;
     }
-    .nav.scrolled { border-bottom-color: var(--border); }
+    .nav.hide { transform: translateY(-130%); }
+    @keyframes nav-in { from { opacity: 0; transform: translateY(-60px) scale(0.96); } }
     .nav-inner {
+      position: relative;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 68px;
+      height: 62px;
+      padding: 0 0.6rem 0 0.85rem;
+      border-radius: 99px;
+      background: rgba(10, 12, 29, 0.5);
+      backdrop-filter: blur(18px) saturate(1.5);
+      -webkit-backdrop-filter: blur(18px) saturate(1.5);
+      box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+      transition: height 0.45s var(--ease-out), background 0.4s, box-shadow 0.4s;
+    }
+    .nav.scrolled .nav-inner {
+      height: 54px;
+      background: rgba(8, 9, 22, 0.78);
+      box-shadow: 0 18px 50px -14px rgba(0, 0, 0, 0.8), 0 0 40px -10px rgba(139, 92, 246, 0.28);
+    }
+    /* gradient hairline border that slowly shifts colour */
+    .nav-inner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(115deg, rgba(139, 92, 246, 0.7), rgba(255, 255, 255, 0.1) 30%, rgba(255, 255, 255, 0.1) 70%, rgba(34, 211, 238, 0.65));
+      background-size: 220% 100%;
+      animation: nav-edge 9s ease-in-out infinite alternate;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+    @keyframes nav-edge { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+    /* scroll progress rides the bottom edge of the pill */
+    .progress {
+      position: absolute;
+      left: 26px; right: 26px; bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--grad);
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.8);
+      transform: scaleX(0);
+      transform-origin: 0 50%;
+      pointer-events: none;
     }
     .logo {
       display: flex;
@@ -166,6 +211,8 @@
       color: var(--text);
     }
     .logo-mark {
+      position: relative;
+      overflow: hidden;
       width: 36px; height: 36px;
       border-radius: 11px;
       background: var(--grad);
@@ -178,7 +225,45 @@
       transform: translateY(-2px) rotate(-4deg);
       box-shadow: 0 8px 24px rgba(139, 92, 246, 0.6);
     }
-    .logo-mark svg { width: 19px; height: 19px; }
+    .logo-mark svg { width: 24px; height: 24px; overflow: visible; }
+    /* periodic glint across the tile */
+    .logo-mark::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+      transform: translateX(-120%);
+      animation: mk-shine 5.5s ease-in-out 2.4s infinite;
+    }
+    @keyframes mk-shine { 0% { transform: translateX(-120%); } 20%, 100% { transform: translateX(120%); } }
+    /* mark: phone draws in, the L follows, then the signal arcs ping */
+    .mk-draw { stroke-dasharray: 1; }
+    .mk-phone { animation: mk-draw 1s var(--ease-out) 0.1s backwards; }
+    .mk-l     { animation: mk-draw 0.7s var(--ease-out) 0.75s backwards; }
+    .mk-a1    { animation: mk-draw 0.5s var(--ease-out) 1.2s backwards, mk-ping 2.8s ease-in-out 2.1s infinite; }
+    .mk-a2    { animation: mk-draw 0.5s var(--ease-out) 1.35s backwards, mk-ping 2.8s ease-in-out 2.35s infinite; }
+    .mk-bar   { animation: mk-fade 0.5s ease 1s backwards; opacity: 0.85; }
+    .mk-dot   {
+      transform-box: fill-box; transform-origin: center;
+      animation: mk-pop 0.4s var(--ease-out) 1s backwards, mk-beat 2.8s ease-in-out 2s infinite;
+    }
+    .mk-screen { opacity: 0; transition: opacity 0.35s; }
+    .logo:hover .mk-screen { opacity: 0.18; }
+    @keyframes mk-draw { from { stroke-dashoffset: 1; } }
+    @keyframes mk-fade { from { opacity: 0; } }
+    @keyframes mk-pop  { from { transform: scale(0); } }
+    @keyframes mk-ping { 0%, 100% { opacity: 1; } 45% { opacity: 0.25; } }
+    @keyframes mk-beat { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.5); } 40% { transform: scale(1); } }
+    /* wordmark letters stagger in; role line rotates */
+    .logo-word i {
+      display: inline-block;
+      font-style: normal;
+      animation: letter-in 0.7s var(--ease-out) backwards;
+      animation-delay: calc(0.55s + var(--i, 0) * 0.06s);
+    }
+    @keyframes letter-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+    .role { display: inline-block; transition: opacity 0.28s, transform 0.28s var(--ease-out); }
+    .role.out { opacity: 0; transform: translateY(-6px); }
     .logo-text {
       display: flex;
       flex-direction: column;
@@ -197,62 +282,145 @@
       text-transform: uppercase;
       color: var(--text-dim);
     }
-    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links { position: relative; display: flex; gap: 0.15rem; align-items: center; }
     .nav-links a {
+      position: relative;
+      z-index: 1;
       color: var(--text-dim);
       text-decoration: none;
       font-size: 0.92rem;
       font-weight: 500;
+      padding: 0.55rem 1.05rem;
+      border-radius: 99px;
       transition: color 0.25s;
     }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      padding: 0.55rem 1.3rem;
+    .nav-links a:hover, .nav-links a.active { color: var(--text); }
+    /* the glowing capsule that glides to the hovered / active link (positioned by JS) */
+    .nav-indicator {
+      position: absolute;
+      top: 50%; left: 0;
+      height: 36px;
+      margin-top: -18px;
+      width: 0;
       border-radius: 99px;
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      box-shadow: 0 0 24px rgba(139, 92, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.5s var(--ease-out), width 0.5s var(--ease-out), opacity 0.3s;
+    }
+    .nav-links a.nav-cta {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-left: 0.6rem;
+      padding: 0.6rem 1.25rem;
       background: var(--grad);
-      color: #fff !important;
+      color: #fff;
       font-weight: 600;
       box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
-      transition: transform 0.25s var(--ease-out), box-shadow 0.25s;
+      transition: transform 0.25s var(--ease-out), box-shadow 0.25s, translate 0.2s var(--ease-out);
     }
-    .nav-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 36px rgba(139, 92, 246, 0.65);
+    .nav-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+      transform: translateX(-130%);
+      animation: cta-sheen 6s ease-in-out 3s infinite;
     }
+    @keyframes cta-sheen { 0% { transform: translateX(-130%); } 14%, 100% { transform: translateX(130%); } }
+    .nav-cta svg {
+      width: 14px; height: 14px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 0 36px rgba(139, 92, 246, 0.7); }
+    .nav-cta:hover svg { transform: translate(2px, -2px); }
+
+    /* hamburger that morphs into an X */
     .nav-toggle {
       display: none;
-      width: 40px; height: 40px;
-      border-radius: 10px;
+      position: relative;
+      width: 42px; height: 42px;
+      border-radius: 50%;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       cursor: pointer;
-      place-items: center;
+      transition: background 0.3s, border-color 0.3s;
     }
-    .nav-toggle svg {
-      width: 20px; height: 20px;
-      stroke: currentColor; fill: none;
-      stroke-width: 2; stroke-linecap: round;
+    .nav-toggle i {
+      position: absolute;
+      left: 12px; right: 12px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.45s var(--ease-out), opacity 0.25s, top 0.45s var(--ease-out);
     }
+    .nav-toggle i:nth-child(1) { top: 14px; }
+    .nav-toggle i:nth-child(2) { top: 20px; }
+    .nav-toggle i:nth-child(3) { top: 26px; }
+    .nav-toggle[aria-expanded="true"] { background: var(--surface-2); border-color: rgba(139, 92, 246, 0.5); }
+    .nav-toggle[aria-expanded="true"] i:nth-child(1) { top: 20px; transform: rotate(45deg); }
+    .nav-toggle[aria-expanded="true"] i:nth-child(2) { opacity: 0; transform: scaleX(0); }
+    .nav-toggle[aria-expanded="true"] i:nth-child(3) { top: 20px; transform: rotate(-45deg); }
+
     @media (max-width: 720px) {
-      .nav-toggle { display: grid; }
+      .nav { padding-top: 10px; }
+      .nav-inner { height: 56px; }
+      .nav.scrolled .nav-inner { height: 52px; }
+      .nav-toggle { display: block; }
+      .nav-indicator { display: none; }
+      /* dropdown card: fades/slides in, links cascade */
       .nav-links {
         position: absolute;
-        top: 68px; left: 0; right: 0;
-        display: none;
+        top: calc(100% + 10px); left: 0; right: 0;
         flex-direction: column;
         align-items: stretch;
-        gap: 0;
-        padding: 0.6rem;
-        background: rgba(5, 6, 15, 0.92);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border-bottom: 1px solid var(--border);
+        gap: 0.25rem;
+        padding: 0.7rem;
+        border-radius: 26px;
+        background: rgba(10, 12, 29, 0.88);
+        backdrop-filter: blur(22px) saturate(1.5);
+        -webkit-backdrop-filter: blur(22px) saturate(1.5);
+        border: 1px solid var(--border);
+        box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 50px -10px rgba(139, 92, 246, 0.3);
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px) scale(0.97);
+        transform-origin: 85% 0;
+        transition: opacity 0.35s, transform 0.45s var(--ease-out), visibility 0s 0.45s;
       }
-      .nav-links.open { display: flex; }
-      .nav-links a { padding: 0.85rem 1rem; border-radius: 10px; }
-      .nav-links a:hover { background: var(--surface); }
-      .nav-links .nav-cta { margin-top: 0.4rem; text-align: center; }
+      .nav-links.open {
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        transition: opacity 0.35s, transform 0.45s var(--ease-out), visibility 0s;
+      }
+      .nav-links a {
+        padding: 0.95rem 1.1rem;
+        border-radius: 16px;
+        font-size: 1.02rem;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: color 0.25s, background 0.25s, opacity 0.4s, transform 0.5s var(--ease-out);
+      }
+      .nav-links.open a {
+        opacity: 1;
+        transform: none;
+        transition-delay: 0s, 0s, calc(0.06s + var(--n, 0) * 0.06s), calc(0.06s + var(--n, 0) * 0.06s);
+      }
+      .nav-links a:nth-child(2) { --n: 0; }
+      .nav-links a:nth-child(3) { --n: 1; }
+      .nav-links a:nth-child(4) { --n: 2; }
+      .nav-links a:nth-child(5) { --n: 3; }
+      .nav-links a:hover, .nav-links a.active { background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(34, 211, 238, 0.1)); }
+      .nav-links a.nav-cta { margin: 0.35rem 0 0; justify-content: center; padding: 0.95rem 1.1rem; }
     }
 
     /* ═══════════════ HERO ═══════════════ */
@@ -260,7 +428,7 @@
       min-height: 100svh;
       display: flex;
       align-items: center;
-      padding-top: 68px;
+      padding-top: 88px;
       perspective: 1400px;
     }
     .hero-inner {
@@ -301,6 +469,26 @@
       letter-spacing: -0.03em;
       margin-bottom: 1.4rem;
     }
+    .hero h1 .w {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: top;
+      padding: 0 0.04em 0.14em;
+      margin: 0 -0.04em -0.14em;
+    }
+    .hero h1 .w > span {
+      display: inline-block;
+      animation: word-up 1s var(--ease-out) backwards;
+      animation-delay: calc(0.45s + var(--i, 0) * 0.1s);
+    }
+    @keyframes word-up { from { transform: translateY(108%) rotate(4deg); opacity: 0; } }
+    /* slow gradient sweep across the highlighted words */
+    .hero h1 .grad-text {
+      background-image: linear-gradient(100deg, #8b5cf6, #22d3ee, #8b5cf6);
+      background-size: 200% 100%;
+      animation: sweep 5s ease-in-out 1.8s infinite alternate;
+    }
+    @keyframes sweep { from { background-position: 0% 0; } to { background-position: 100% 0; } }
     .grad-text {
       background: var(--grad);
       -webkit-background-clip: text;
@@ -326,8 +514,7 @@
       font-size: 0.95rem;
       text-decoration: none;
       overflow: hidden;
-      transition: transform 0.3s var(--ease-out), box-shadow 0.3s, border-color 0.3s;
-      will-change: transform;
+      transition: transform 0.3s var(--ease-out), box-shadow 0.3s, border-color 0.3s, translate 0.2s var(--ease-out);
     }
     .btn svg {
       width: 17px; height: 17px;
@@ -452,6 +639,26 @@
     .mini-greet { margin-top: 34px; font-family: var(--font-display); }
     .mini-greet b { font-size: 1.02rem; display: block; }
     .mini-greet span { font-size: 0.72rem; color: var(--text-dim); }
+    .mini-greet .wave {
+      width: 1.05em; height: 1.05em;
+      vertical-align: -0.17em;
+      fill: none; stroke: url(#ringGrad); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+      display: inline-block;
+      transform-origin: 70% 85%;
+      animation: wave 5s ease-in-out 2s infinite;
+    }
+    @keyframes wave {
+      0%, 22%, 100% { transform: rotate(0); }
+      4% { transform: rotate(16deg); } 8% { transform: rotate(-8deg); }
+      12% { transform: rotate(14deg); } 16% { transform: rotate(-4deg); } 19% { transform: rotate(8deg); }
+    }
+    .stat .flag {
+      width: 18px; height: 12px;
+      margin-right: 0.45rem;
+      vertical-align: -1px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+    }
     .mini-ring-card {
       border-radius: 18px;
       background: rgba(255, 255, 255, 0.05);
@@ -539,12 +746,25 @@
       backdrop-filter: blur(10px);
       transform-style: preserve-3d;
       transition: transform 0.15s ease-out;
-      will-change: transform;
     }
+    /* cursor spotlight inside cards (uses the --gx/--gy the tilt script writes) */
+    .stat, .ccard { position: relative; }
+    .stat::before, .ccard::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(260px circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.1), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .stat:hover::before, .ccard:hover::before { opacity: 1; }
     .stat b {
       font-family: var(--font-display);
       font-size: 2.2rem;
       font-weight: 800;
+      font-variant-numeric: tabular-nums;
       display: block;
       background: var(--grad);
       -webkit-background-clip: text;
@@ -568,7 +788,6 @@
       padding: 1.8rem;
       transform-style: preserve-3d;
       transition: transform 0.15s ease-out, box-shadow 0.3s;
-      will-change: transform;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -725,11 +944,13 @@
       border: 1px solid var(--border);
       background: var(--bg-2);
       box-shadow: 0 50px 120px -20px rgba(0, 0, 0, 0.85), 0 0 80px rgba(139, 92, 246, 0.12);
-      animation: lb-in 0.35s var(--ease-out);
+      animation: lb-in 0.5s var(--ease-out);
     }
     @keyframes lb-in {
-      from { opacity: 0; transform: scale(0.94) translateY(18px); }
+      from { opacity: 0; transform: translate(var(--lb-dx, 0px), var(--lb-dy, 18px)) scale(var(--lb-s, 0.94)); }
     }
+    .lightbox-backdrop { animation: lb-fade 0.4s ease; }
+    @keyframes lb-fade { from { opacity: 0; } }
     .lb-scroll { overflow: auto; min-height: 0; }
     .lb-scroll img { display: block; width: 100%; height: auto; }
     .lightbox-close {
@@ -749,6 +970,7 @@
       place-items: center;
       transition: background 0.25s, transform 0.25s;
     }
+    .lightbox-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
     .lightbox-close:hover { background: rgba(139, 92, 246, 0.4); transform: scale(1.08); }
     .lightbox-caption {
       display: flex;
@@ -852,7 +1074,6 @@
       color: var(--text);
       transform-style: preserve-3d;
       transition: transform 0.15s ease-out, border-color 0.3s, box-shadow 0.3s;
-      will-change: transform;
     }
     .ccard:hover { border-color: rgba(139, 92, 246, 0.5); box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), 0 0 40px rgba(139,92,246,0.15); }
     .ccard svg { width: 30px; height: 30px; stroke: var(--text); transform: translateZ(35px); }
@@ -904,6 +1125,64 @@
       to   { opacity: 1; transform: perspective(900px) rotateX(0) translateY(0) scale(1); filter: blur(0); }
     }
 
+    /* ═══════════════ EXTRA MOTION ═══════════════ */
+    /* project bullets cascade in after their card */
+    .pcard.in .phl li {
+      animation: li-in 0.6s var(--ease-out) backwards;
+      animation-delay: calc(var(--d, 0s) + 0.5s + var(--k, 0) * 0.12s);
+    }
+    .pcard .phl li:nth-child(2) { --k: 1; }
+    .pcard .phl li:nth-child(3) { --k: 2; }
+    @keyframes li-in { from { opacity: 0; transform: translateX(-14px); } }
+
+    /* section headings draw an underline when revealed */
+    .section-head::after {
+      content: '';
+      display: block;
+      width: 72px; height: 2px;
+      margin: 1.3rem auto 0;
+      border-radius: 2px;
+      background: var(--grad);
+      transform-origin: 50% 50%;
+      transition: transform 0.9s var(--ease-out) 0.35s;
+    }
+    html.js-ready .section-head:not(.in)::after { transform: scaleX(0); }
+
+    /* off-screen: freeze looping animations to save battery */
+    .hero.offscreen .phone, .hero.offscreen .chip3d, .hero.offscreen .badge .dot { animation-play-state: paused; }
+    .orbit-wrap.paused *, .orbit-wrap.paused *::before, .orbit-wrap.paused *::after, .orbit-wrap.paused { animation-play-state: paused !important; }
+    .orbit-wrap:hover .orbit-ring { animation-play-state: paused; }
+    .orbit-ring .sat { transition: border-color 0.3s, box-shadow 0.3s; }
+    .orbit-ring .sat:hover { border-color: rgba(139, 92, 246, 0.7); box-shadow: 0 0 28px rgba(139, 92, 246, 0.55); }
+    .orbit-core { position: relative; }
+    .orbit-core::before, .orbit-core::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      animation: core-ping 3.2s ease-out infinite;
+      pointer-events: none;
+    }
+    .orbit-core::after { animation-delay: 1.6s; }
+    @keyframes core-ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.3); opacity: 0; } }
+
+    /* trailing ring around the native cursor (fine pointers only; created by JS) */
+    .cursor-ring {
+      position: fixed;
+      top: 0; left: 0;
+      width: 34px; height: 34px;
+      border: 1.5px solid rgba(167, 139, 250, 0.55);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 200;
+      opacity: 0;
+      transition: opacity 0.3s, scale 0.3s var(--ease-out), background 0.3s, border-color 0.3s;
+    }
+    .cursor-ring.on { opacity: 1; }
+    .cursor-ring.hot { scale: 1.7; background: rgba(139, 92, 246, 0.12); border-color: rgba(34, 211, 238, 0.7); }
+    .cursor-ring.down { scale: 0.8; }
+
     /* ═══════════════ RESPONSIVE ═══════════════ */
     @media (max-width: 980px) {
       .hero-inner { grid-template-columns: 1fr; text-align: center; }
@@ -926,6 +1205,8 @@
     /* Respect users who prefer less motion */
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
+      .cursor-ring { display: none; }
+      .nav.hide { transform: none; }
       html { scroll-behavior: auto; }
       html.js-ready .reveal { opacity: 1 !important; transform: none; }
     }
@@ -943,20 +1224,30 @@
     <div class="container nav-inner">
       <a href="#home" class="logo" aria-label="Home — Lester, Mobile Engineer">
         <span class="logo-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><line x1="11" y1="18.5" x2="13" y2="18.5"></line></svg>
+          <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+            <path class="mk-phone mk-draw" pathLength="1" stroke-width="2.2" d="M11 2H21A6 6 0 0 1 27 8V24A6 6 0 0 1 21 30H11A6 6 0 0 1 5 24V8A6 6 0 0 1 11 2Z"></path>
+            <rect class="mk-screen" x="8" y="6.5" width="16" height="19" rx="2.5" fill="#fff" stroke="none"></rect>
+            <line class="mk-bar" x1="13.5" y1="27" x2="18.5" y2="27" stroke-width="1.5"></line>
+            <path class="mk-l mk-draw" pathLength="1" stroke-width="2.4" d="M10.5 10V20.5H16"></path>
+            <circle class="mk-dot" cx="16" cy="20.5" r="1.6" fill="#fff" stroke="none"></circle>
+            <path class="mk-a1 mk-draw" pathLength="1" stroke-width="1.8" d="M16 17A3.5 3.5 0 0 1 19.5 20.5"></path>
+            <path class="mk-a2 mk-draw" pathLength="1" stroke-width="1.8" d="M16 13.5A7 7 0 0 1 23 20.5"></path>
+          </svg>
         </span>
-        <span class="logo-text">LESTER<small>Mobile Engineer</small></span>
+        <span class="logo-text" aria-hidden="true"><span class="logo-word"><i style="--i:0">L</i><i style="--i:1">E</i><i style="--i:2">S</i><i style="--i:3">T</i><i style="--i:4">E</i><i style="--i:5">R</i></span><small><span class="role" id="role">Mobile Engineer</span></small></span>
       </a>
       <nav class="nav-links" id="nav-links" aria-label="Main navigation">
+        <span class="nav-indicator" aria-hidden="true"></span>
         <a href="#projects">Experience</a>
         <a href="#stack">Stack</a>
         <a href="#connect">Connect</a>
-        <a href="#connect" class="nav-cta">Contact Me</a>
+        <a href="#connect" class="nav-cta">Contact Me <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="8 7 17 7 17 16"></polyline></svg></a>
       </nav>
 
       <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        <i></i><i></i><i></i>
       </button>
+      <div class="progress" id="progress" aria-hidden="true"></div>
     </div>
   </header>
 
@@ -967,17 +1258,19 @@
       <div class="container hero-inner">
 
         <div class="hero-text" id="hero-text">
-          <div class="badge reveal" style="--d: 0s;"><span class="dot"></span> Available for high-impact projects</div>
-          <h1 class="reveal" style="--d: 0.1s;">
-            Building <span class="grad-text">Premium</span><br>
-            Mobile <span class="grad-text">Experiences</span>.
+          <div class="badge reveal" style="--d: 0.2s;"><span class="dot"></span> Available for high-impact projects</div>
+          <h1 aria-label="Building Premium Mobile Experiences.">
+            <span class="w" style="--i:0"><span>Building</span></span>
+            <span class="w" style="--i:1"><span><span class="grad-text">Premium</span></span></span><br>
+            <span class="w" style="--i:2"><span>Mobile</span></span>
+            <span class="w" style="--i:3"><span><span class="grad-text">Experiences</span>.</span></span>
           </h1>
-          <p class="lede reveal" style="--d: 0.22s;">
+          <p class="lede reveal" style="--d: 0.8s;">
             Mobile Engineer crafting high-performance Android &amp; iOS applications.
             Specialist in scalable architecture and seamless user experiences across
             fitness, ecommerce, and telecom.
           </p>
-          <div class="hero-actions reveal" style="--d: 0.34s;">
+          <div class="hero-actions reveal" style="--d: 0.95s;">
             <a href="#projects" class="btn btn-grad">
               View My Work
               <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
@@ -990,13 +1283,13 @@
         </div>
 
         <!-- 3D phone -->
-        <div class="phone-stage reveal rv-zoom" style="--d: 0.3s;" id="phone-stage">
+        <div class="phone-stage reveal rv-zoom" style="--d: 0.5s;" id="phone-stage">
           <div class="phone" id="phone">
             <div class="phone-body"></div>
             <div class="phone-notch"></div>
             <div class="phone-screen">
               <div class="mini-greet">
-                <b>Good morning, Lester 👋</b>
+                <b>Good morning, Lester <svg class="wave" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"></path><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"></path><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path></svg></b>
                 <span>Daily activity — Tuesday</span>
               </div>
               <div class="mini-ring-card">
@@ -1011,8 +1304,8 @@
                   <circle class="ring-val" cx="30" cy="30" r="26"/>
                 </svg>
                 <div class="mini-ring-meta">
-                  <b>12,480 steps</b>
-                  <span>77% of daily goal</span>
+                  <b><span id="steps">12,480</span> steps</b>
+                  <span id="goalpct">77% of daily goal</span>
                 </div>
               </div>
               <div class="mini-bars" aria-hidden="true">
@@ -1027,7 +1320,7 @@
               <div class="mini-row">
                 <div class="mini-pill"><b>8.2 km</b> Distance</div>
                 <div class="mini-pill"><b>642</b> kcal</div>
-                <div class="mini-pill"><b>118</b> bpm avg</div>
+                <div class="mini-pill"><b id="bpm">118</b> bpm avg</div>
               </div>
             </div>
 
@@ -1047,10 +1340,10 @@
     <section class="section" style="padding-top: 2rem;">
       <div class="container">
         <div class="stats-strip">
-          <div class="stat reveal rv-zoom tilt" style="--d: 0s;"><b>8+</b><span>Years Experience</span></div>
-          <div class="stat reveal rv-zoom tilt" style="--d: 0.08s;"><b>100k+</b><span>App Downloads</span></div>
-          <div class="stat reveal rv-zoom tilt" style="--d: 0.16s;"><b>99.9%</b><span>Crash-free Sessions</span></div>
-          <div class="stat reveal rv-zoom tilt" style="--d: 0.24s;"><b>Lima</b><span>Based in Peru 🇵🇪</span></div>
+          <div class="stat reveal rv-zoom tilt" style="--d: 0s;"><b data-count="8" data-suffix="+">8+</b><span>Years Experience</span></div>
+          <div class="stat reveal rv-zoom tilt" style="--d: 0.08s;"><b data-count="5">5</b><span>Hardware-connected mobile projects</span></div>
+          <div class="stat reveal rv-zoom tilt" style="--d: 0.16s;"><b data-count="8">8</b><span>Published apps · Play Store, App Store &amp; MDM</span></div>
+          <div class="stat reveal rv-zoom tilt" style="--d: 0.24s;"><b>Peru</b><span><svg class="flag" viewBox="0 0 18 12" aria-hidden="true"><rect width="18" height="12" fill="#fff"></rect><rect width="6" height="12" fill="#d91023"></rect><rect x="12" width="6" height="12" fill="#d91023"></rect></svg>Based in Lima</span></div>
         </div>
       </div>
     </section>
@@ -1160,7 +1453,15 @@
 
         <div class="orbit-wrap reveal rv-zoom" aria-hidden="true">
           <div class="orbit-core">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2.5"></rect><line x1="11" y1="18.5" x2="13" y2="18.5"></line></svg>
+            <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+            <path class="mk-phone mk-draw" pathLength="1" stroke-width="2.2" d="M11 2H21A6 6 0 0 1 27 8V24A6 6 0 0 1 21 30H11A6 6 0 0 1 5 24V8A6 6 0 0 1 11 2Z"></path>
+            <rect class="mk-screen" x="8" y="6.5" width="16" height="19" rx="2.5" fill="#fff" stroke="none"></rect>
+            <line class="mk-bar" x1="13.5" y1="27" x2="18.5" y2="27" stroke-width="1.5"></line>
+            <path class="mk-l mk-draw" pathLength="1" stroke-width="2.4" d="M10.5 10V20.5H16"></path>
+            <circle class="mk-dot" cx="16" cy="20.5" r="1.6" fill="#fff" stroke="none"></circle>
+            <path class="mk-a1 mk-draw" pathLength="1" stroke-width="1.8" d="M16 17A3.5 3.5 0 0 1 19.5 20.5"></path>
+            <path class="mk-a2 mk-draw" pathLength="1" stroke-width="1.8" d="M16 13.5A7 7 0 0 1 23 20.5"></path>
+          </svg>
           </div>
           <div class="orbit-ring r1">
             <div class="sat"><img src="./src/assets/icons/kotlin.svg" alt="Kotlin"></div>
@@ -1227,7 +1528,7 @@
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Case study viewer" hidden>
     <div class="lightbox-backdrop" data-close></div>
     <figure class="lightbox-panel">
-      <button class="lightbox-close" data-close aria-label="Close case study">✕</button>
+      <button class="lightbox-close" data-close aria-label="Close case study"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></button>
       <div class="lb-scroll">
         <img id="lightbox-img" src="" alt="">
       </div>
@@ -1248,18 +1549,39 @@
   (function () {
     'use strict';
 
+    var root = document.documentElement;
     var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function $(s) { return document.querySelector(s); }
 
-    /* ── Constellation field: slow-drifting particles with faint links.
-          Calmer and more "product site" than a warp starfield. ── */
-    var canvas = document.getElementById('starfield');
+    /* ═════════ Constellation field (canvas) ═════════
+       Perf notes: orbs are pre-rendered sprites (no per-frame gradients),
+       faint links are batched into 3 strokes, motion is delta-time based
+       (same speed on 60/120Hz), the loop pauses with the tab, and quality
+       steps down automatically if frames run slow. */
+    var canvas = $('#starfield');
     var ctx = canvas.getContext('2d');
-    var dots = [];
-    var W, H, DPR;
+    var dots = [], orbs = [], meteors = [];
+    var W, H, DPR, lastW = 0;
     var LINK_DIST = 130;
+    var quality = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                  (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 0.6 : 1;
+
+    function makeSprite(tint) {
+      var c = document.createElement('canvas');
+      c.width = c.height = 128;
+      var g = c.getContext('2d');
+      var gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+      gr.addColorStop(0, 'rgba(' + tint + ',1)');
+      gr.addColorStop(1, 'rgba(' + tint + ',0)');
+      g.fillStyle = gr;
+      g.fillRect(0, 0, 128, 128);
+      return c;
+    }
+    var sprites = { '139,92,246': makeSprite('139,92,246'), '34,211,238': makeSprite('34,211,238') };
 
     function resize() {
-      DPR = Math.min(devicePixelRatio || 1, 2);
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
       W = canvas.width = window.innerWidth * DPR;
       H = canvas.height = window.innerHeight * DPR;
       canvas.style.width = window.innerWidth + 'px';
@@ -1267,7 +1589,7 @@
     }
 
     function initDots() {
-      var count = Math.min(110, Math.floor(window.innerWidth / 14));
+      var count = Math.floor(Math.min(110, window.innerWidth / 14) * quality);
       dots = [];
       for (var i = 0; i < count; i++) {
         dots.push({
@@ -1276,47 +1598,37 @@
           vx: (Math.random() - 0.5) * 0.14 * DPR,
           vy: (Math.random() - 0.5) * 0.14 * DPR,
           r: (0.6 + Math.random() * 1.1) * DPR,
-          depth: 0.35 + Math.random() * 0.65,      // parallax + brightness factor
-          phase: Math.random() * Math.PI * 2,       // twinkle offset
-          tint: Math.random() < 0.18 ? '139,92,246' : (Math.random() < 0.12 ? '34,211,238' : '210,216,255')
+          depth: 0.35 + Math.random() * 0.65,
+          phase: Math.random() * Math.PI * 2,
+          tint: Math.random() < 0.18 ? '139,92,246' : (Math.random() < 0.12 ? '34,211,238' : '210,216,255'),
+          px: 0, py: 0
         });
       }
     }
 
-    var mouseX = 0, mouseY = 0;            // -1 .. 1
-    var cursorX = -1e9, cursorY = -1e9;    // canvas px, offscreen until first move
-    var rootStyle = document.documentElement.style;
-    window.addEventListener('pointermove', function (e) {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-      cursorX = e.clientX * DPR;
-      cursorY = e.clientY * DPR;
-      // spotlight follows the cursor
-      rootStyle.setProperty('--mx', e.clientX + 'px');
-      rootStyle.setProperty('--my', e.clientY + 'px');
-    }, { passive: true });
-
-    /* ── Bokeh: large soft light orbs drifting behind the particles ── */
-    var orbs = [];
     function initOrbs() {
       orbs = [];
       var n = window.innerWidth < 720 ? 4 : 7;
       for (var i = 0; i < n; i++) {
+        var r = (70 + Math.random() * 110) * DPR;
         orbs.push({
           x: Math.random() * W,
           y: Math.random() * H,
           vx: (Math.random() - 0.5) * 0.06 * DPR,
           vy: (Math.random() - 0.5) * 0.05 * DPR,
-          r: (70 + Math.random() * 110) * DPR,
-          tint: Math.random() < 0.5 ? '139,92,246' : '34,211,238',
+          r: r,
+          k: 0.4 + (r / (180 * DPR)) * 0.6,            // scroll-parallax factor
+          sprite: Math.random() < 0.5 ? sprites['139,92,246'] : sprites['34,211,238'],
           phase: Math.random() * Math.PI * 2
         });
       }
     }
 
-    /* ── Shooting stars ── */
-    var meteors = [];
-    var nextMeteor = 2500;
+    var mouseX = 0, mouseY = 0;          // -1 .. 1
+    var cursorX = -1e9, cursorY = -1e9;  // canvas px, offscreen until first move
+    var scrollTarget = window.scrollY, scrollSmooth = window.scrollY;
+
+    var meteorNext = 2500;
     function spawnMeteor(t) {
       var leftward = Math.random() < 0.5;
       meteors.push({
@@ -1327,98 +1639,120 @@
         life: 0,
         max: 55 + Math.random() * 35
       });
-      nextMeteor = t + 3500 + Math.random() * 5500;
+      meteorNext = t + 3500 + Math.random() * 5500;
     }
 
-    function tick(t) {
-      ctx.clearRect(0, 0, W, H);
-      var link = LINK_DIST * DPR;
-      var cursorLink = 260 * DPR;
-      var i, j, a, b, dx, dy, dist, alpha;
+    var buckets = [[], [], []];
+    var LINK_ALPHA = [0.02, 0.05, 0.08];
+    var running = false, lastT = 0, frameN = 0, frameSum = 0;
 
-      // bokeh orbs (back layer), breathing slowly
+    function tick(t) {
+      if (!running) return;
+      var raw = lastT ? t - lastT : 16.7;
+      var dt = Math.min(raw / 16.667, 3);
+      lastT = t;
+
+      // adaptive quality: if the average frame is slow, thin out the particles
+      frameSum += raw; frameN++;
+      if (frameN === 90) {
+        if (frameSum / 90 > 24 && quality > 0.4) { quality -= 0.2; initDots(); }
+        frameN = 0; frameSum = 0;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      var link = LINK_DIST * DPR, link2 = link * link;
+      var cursorLink = 260 * DPR;
+      var i, j, a, b, dx, dy, dist, alpha, d2;
+
+      // smoothed scroll for orb parallax
+      scrollSmooth += (scrollTarget - scrollSmooth) * Math.min(0.08 * dt, 1);
+      var sy = scrollSmooth * DPR;
+
+      // bokeh orbs (sprites), breathing slowly, drifting with scroll depth
       for (i = 0; i < orbs.length; i++) {
         var o = orbs[i];
-        o.x += o.vx;
-        o.y += o.vy;
+        o.x += o.vx * dt;
+        o.y += o.vy * dt;
         if (o.x < -o.r) o.x = W + o.r; else if (o.x > W + o.r) o.x = -o.r;
         if (o.y < -o.r) o.y = H + o.r; else if (o.y > H + o.r) o.y = -o.r;
-        var breathe = 0.05 + 0.025 * Math.sin(t * 0.0004 + o.phase);
-        var g = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r);
-        g.addColorStop(0, 'rgba(' + o.tint + ',' + breathe + ')');
-        g.addColorStop(1, 'rgba(' + o.tint + ',0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-        ctx.fill();
+        var span = H + o.r * 2;
+        var yy = (((o.y - sy * 0.14 * o.k) % span) + span) % span - o.r;
+        ctx.globalAlpha = 0.05 + 0.025 * Math.sin(t * 0.0004 + o.phase);
+        ctx.drawImage(o.sprite, o.x - o.r, yy - o.r, o.r * 2, o.r * 2);
       }
+      ctx.globalAlpha = 1;
 
       for (i = 0; i < dots.length; i++) {
         a = dots[i];
-        // gentle attraction toward the cursor inside its radius
         dx = cursorX - a.x;
         dy = cursorY - a.y;
         dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < cursorLink && dist > 1) {
-          a.vx += (dx / dist) * 0.022 * DPR;
-          a.vy += (dy / dist) * 0.022 * DPR;
+          a.vx += (dx / dist) * 0.022 * DPR * dt;
+          a.vy += (dy / dist) * 0.022 * DPR * dt;
         }
-        // cap speed so attraction never snowballs
         var sp = Math.sqrt(a.vx * a.vx + a.vy * a.vy);
         var maxSp = 0.4 * DPR;
         if (sp > maxSp) { a.vx = a.vx / sp * maxSp; a.vy = a.vy / sp * maxSp; }
 
-        a.x += a.vx;
-        a.y += a.vy;
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
         if (a.x < -10) a.x = W + 10; else if (a.x > W + 10) a.x = -10;
         if (a.y < -10) a.y = H + 10; else if (a.y > H + 10) a.y = -10;
-        // parallax offset, deeper dots move more
         a.px = a.x - mouseX * 22 * a.depth * DPR;
         a.py = a.y - mouseY * 16 * a.depth * DPR;
       }
 
-      // faint links between close particles
-      ctx.lineWidth = 1;
+      // faint links between close particles — one stroke per alpha bucket
+      buckets[0].length = buckets[1].length = buckets[2].length = 0;
       for (i = 0; i < dots.length; i++) {
         a = dots[i];
         for (j = i + 1; j < dots.length; j++) {
           b = dots[j];
           dx = a.px - b.px; dy = a.py - b.py;
-          dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < link) {
-            ctx.strokeStyle = 'rgba(160, 168, 220, ' + ((1 - dist / link) * 0.09) + ')';
-            ctx.beginPath();
-            ctx.moveTo(a.px, a.py);
-            ctx.lineTo(b.px, b.py);
-            ctx.stroke();
+          d2 = dx * dx + dy * dy;
+          if (d2 < link2) {
+            var k = 1 - Math.sqrt(d2) / link;
+            buckets[k < 0.34 ? 0 : (k < 0.67 ? 1 : 2)].push(a.px, a.py, b.px, b.py);
           }
         }
       }
+      ctx.lineWidth = 1;
+      for (i = 0; i < 3; i++) {
+        var arr = buckets[i];
+        if (!arr.length) continue;
+        ctx.strokeStyle = 'rgba(160,168,220,' + LINK_ALPHA[i] + ')';
+        ctx.beginPath();
+        for (j = 0; j < arr.length; j += 4) {
+          ctx.moveTo(arr[j], arr[j + 1]);
+          ctx.lineTo(arr[j + 2], arr[j + 3]);
+        }
+        ctx.stroke();
+      }
 
-      // glow halo around the cursor itself
+      // cursor halo + constellation lines (only when the cursor is on the page)
       if (cursorX > -1e8) {
         var halo = ctx.createRadialGradient(cursorX, cursorY, 0, cursorX, cursorY, 150 * DPR);
-        halo.addColorStop(0, 'rgba(167, 139, 250, 0.14)');
-        halo.addColorStop(0.5, 'rgba(34, 211, 238, 0.05)');
-        halo.addColorStop(1, 'rgba(167, 139, 250, 0)');
+        halo.addColorStop(0, 'rgba(167,139,250,0.14)');
+        halo.addColorStop(0.5, 'rgba(34,211,238,0.05)');
+        halo.addColorStop(1, 'rgba(167,139,250,0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(cursorX, cursorY, 150 * DPR, 0, Math.PI * 2);
         ctx.fill();
-      }
 
-      // constellation lines from the cursor to nearby particles
-      ctx.lineWidth = 1.6;
-      for (i = 0; i < dots.length; i++) {
-        a = dots[i];
-        dx = a.px - cursorX; dy = a.py - cursorY;
-        dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < cursorLink) {
-          ctx.strokeStyle = 'rgba(177, 152, 255, ' + ((1 - dist / cursorLink) * 0.5) + ')';
-          ctx.beginPath();
-          ctx.moveTo(cursorX, cursorY);
-          ctx.lineTo(a.px, a.py);
-          ctx.stroke();
+        ctx.lineWidth = 1.6;
+        for (i = 0; i < dots.length; i++) {
+          a = dots[i];
+          dx = a.px - cursorX; dy = a.py - cursorY;
+          dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < cursorLink) {
+            ctx.strokeStyle = 'rgba(177,152,255,' + ((1 - dist / cursorLink) * 0.5) + ')';
+            ctx.beginPath();
+            ctx.moveTo(cursorX, cursorY);
+            ctx.lineTo(a.px, a.py);
+            ctx.stroke();
+          }
         }
       }
 
@@ -1441,33 +1775,30 @@
       }
 
       // shooting stars
-      if (t > nextMeteor && !document.hidden) spawnMeteor(t);
+      if (t > meteorNext) spawnMeteor(t);
       ctx.lineCap = 'round';
       for (i = meteors.length - 1; i >= 0; i--) {
         var m = meteors[i];
-        m.life++;
-        m.x += m.vx;
-        m.y += m.vy;
+        m.life += dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
         if (m.life > m.max || m.x < -50 || m.x > W + 50 || m.y > H + 50) {
           meteors.splice(i, 1);
           continue;
         }
-        // ease in/out over the meteor's lifetime
-        var p = m.life / m.max;
-        var fade = Math.sin(p * Math.PI);
+        var fade = Math.sin((m.life / m.max) * Math.PI);
         var tailX = m.x - m.vx * 13, tailY = m.y - m.vy * 13;
         var mg = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
-        mg.addColorStop(0, 'rgba(235, 238, 255, ' + (0.85 * fade) + ')');
-        mg.addColorStop(0.3, 'rgba(167, 139, 250, ' + (0.35 * fade) + ')');
-        mg.addColorStop(1, 'rgba(167, 139, 250, 0)');
+        mg.addColorStop(0, 'rgba(235,238,255,' + (0.85 * fade) + ')');
+        mg.addColorStop(0.3, 'rgba(167,139,250,' + (0.35 * fade) + ')');
+        mg.addColorStop(1, 'rgba(167,139,250,0)');
         ctx.strokeStyle = mg;
         ctx.lineWidth = 1.6 * DPR;
         ctx.beginPath();
         ctx.moveTo(m.x, m.y);
         ctx.lineTo(tailX, tailY);
         ctx.stroke();
-        // bright head
-        ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.9 * fade) + ')';
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.9 * fade) + ')';
         ctx.beginPath();
         ctx.arc(m.x, m.y, 1.4 * DPR, 0, Math.PI * 2);
         ctx.fill();
@@ -1476,33 +1807,150 @@
       requestAnimationFrame(tick);
     }
 
-    resize();
-    initDots();
-    initOrbs();
-    window.addEventListener('resize', function () { resize(); initDots(); initOrbs(); }, { passive: true });
-    if (!reducedMotion) requestAnimationFrame(tick);
+    function startCanvas() {
+      if (running || reducedMotion || document.hidden) return;
+      running = true; lastT = 0; frameN = 0; frameSum = 0;
+      requestAnimationFrame(tick);
+    }
+    function stopCanvas() { running = false; }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) stopCanvas(); else startCanvas();
+    });
 
-    /* ── Nav border on scroll ── */
-    var nav = document.getElementById('nav');
-    window.addEventListener('scroll', function () {
-      nav.classList.toggle('scrolled', window.scrollY > 24);
+    resize(); initDots(); initOrbs();
+    lastW = window.innerWidth;
+    var resizeTimer = 0;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        resize();
+        // mobile URL-bar show/hide only changes height: don't reshuffle the field
+        if (window.innerWidth !== lastW) { lastW = window.innerWidth; initDots(); initOrbs(); }
+      }, 150);
     }, { passive: true });
+    startCanvas();
 
-    /* ── Mobile menu ── */
-    var navLinks = document.getElementById('nav-links');
-    var navToggle = document.querySelector('.nav-toggle');
+    /* ═════════ Pointer: spotlight + parallax + custom cursor hook ═════════ */
+    var spot = $('.spotlight');
+    var ptrX = 0, ptrY = 0, ptrPending = false;
+    var ringMove = null;
+    function flushPointer() {
+      ptrPending = false;
+      spot.style.setProperty('--mx', ptrX + 'px');
+      spot.style.setProperty('--my', ptrY + 'px');
+    }
+    window.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
+      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      cursorX = e.clientX * DPR;
+      cursorY = e.clientY * DPR;
+      ptrX = e.clientX; ptrY = e.clientY;
+      if (!ptrPending) { ptrPending = true; requestAnimationFrame(flushPointer); }
+      if (ringMove) ringMove(e);
+    }, { passive: true });
+    root.addEventListener('mouseleave', function () { cursorX = cursorY = -1e9; });
+
+    /* ═════════ Scroll: nav state + progress bar (one rAF-throttled handler) ═════════ */
+    var nav = $('#nav');
+    var progress = $('#progress');
+    var scrollTick = false, lastY = window.scrollY;
+    function onScroll() {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(function () {
+        scrollTick = false;
+        var y = window.scrollY;
+        scrollTarget = y;
+        nav.classList.toggle('scrolled', y > 24);
+        // hide the pill while scrolling down, bring it back on scroll up
+        if (Math.abs(y - lastY) > 6) {
+          var menuOpen = navLinks.classList.contains('open');
+          nav.classList.toggle('hide', y > 240 && y > lastY && !menuOpen);
+          lastY = y;
+        }
+        var max = root.scrollHeight - window.innerHeight;
+        progress.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    /* ═════════ Mobile menu ═════════ */
+    var navLinks = $('#nav-links');
+    var navToggle = $('.nav-toggle');
     function setMenu(open) {
       navLinks.classList.toggle('open', open);
       navToggle.setAttribute('aria-expanded', open);
     }
-    navToggle.addEventListener('click', function () {
-      setMenu(!navLinks.classList.contains('open'));
-    });
+    navToggle.addEventListener('click', function () { setMenu(!navLinks.classList.contains('open')); });
     navLinks.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', function () { setMenu(false); });
     });
+    // tap outside the pill / press Escape closes the mobile menu
+    document.addEventListener('pointerdown', function (e) {
+      if (navLinks.classList.contains('open') && !nav.contains(e.target)) setMenu(false);
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navLinks.classList.contains('open')) { setMenu(false); navToggle.focus(); }
+    });
 
-    /* ── Reveal on scroll ── */
+    /* ═════════ Gliding indicator behind the desktop nav links ═════════ */
+    var indicator = $('.nav-indicator');
+    var navAnchors = Array.prototype.slice.call(navLinks.querySelectorAll('a:not(.nav-cta)'));
+    var indicatorReady = false;
+    function placeIndicator(a) {
+      if (!a) { indicator.style.opacity = '0'; return; }
+      if (!indicatorReady) {           // first placement: appear in place, don't slide from 0
+        indicator.style.transition = 'none';
+        indicator.style.width = a.offsetWidth + 'px';
+        indicator.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+        void indicator.offsetWidth;
+        indicator.style.transition = '';
+        indicatorReady = true;
+      } else {
+        indicator.style.width = a.offsetWidth + 'px';
+        indicator.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+      }
+      indicator.style.opacity = '1';
+    }
+    function syncIndicator() { placeIndicator(navLinks.querySelector('a.active')); }
+    navAnchors.forEach(function (a) {
+      a.addEventListener('pointerenter', function () { placeIndicator(a); });
+      a.addEventListener('focus', function () { placeIndicator(a); });
+      a.addEventListener('blur', syncIndicator);
+    });
+    navLinks.addEventListener('pointerleave', syncIndicator);
+    window.addEventListener('resize', syncIndicator);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncIndicator);
+
+    /* ═════════ Active section in the nav ═════════ */
+    var linkMap = {};
+    navLinks.querySelectorAll('a:not(.nav-cta)').forEach(function (a) { linkMap[a.getAttribute('href')] = a; });
+    var secIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var a = linkMap['#' + en.target.id];
+        if (!a) return;
+        if (en.isIntersecting) {
+          Object.keys(linkMap).forEach(function (k) {
+            linkMap[k].classList.remove('active');
+            linkMap[k].removeAttribute('aria-current');
+          });
+          a.classList.add('active');
+          a.setAttribute('aria-current', 'location');
+        } else {
+          a.classList.remove('active');
+          a.removeAttribute('aria-current');
+        }
+      });
+      syncIndicator();
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    ['projects', 'stack', 'connect'].forEach(function (id) {
+      var s = document.getElementById(id);
+      if (s) secIO.observe(s);
+    });
+
+    /* ═════════ Reveal on scroll ═════════ */
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -1513,14 +1961,75 @@
     }, { threshold: 0.15 });
     document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
 
-    /* ── Case study lightbox ── */
-    var lb = document.getElementById('lightbox');
-    var lbImg = document.getElementById('lightbox-img');
-    var lbTitle = document.getElementById('lightbox-title');
-    var lbLink = document.getElementById('lightbox-link');
+    /* ═════════ Count-up stats ═════════ */
+    function fmt(n, dec) { return dec ? n.toFixed(dec) : String(Math.round(n)); }
+    function countUp(el) {
+      var to = parseFloat(el.getAttribute('data-count'));
+      var dec = parseInt(el.getAttribute('data-dec') || '0', 10);
+      var suf = el.getAttribute('data-suffix') || '';
+      var t0 = performance.now(), dur = 1600;
+      (function step(now) {
+        var p = Math.min((now - t0) / dur, 1);
+        var e = 1 - Math.pow(1 - p, 4);
+        el.textContent = fmt(to * e, dec) + suf;
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    if (!reducedMotion) {
+      var countIO = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { countUp(en.target); countIO.unobserve(en.target); }
+        });
+      }, { threshold: 0.6 });
+      document.querySelectorAll('[data-count]').forEach(function (el) { countIO.observe(el); });
+    }
+
+    /* ═════════ Logo: rotating role line ═════════ */
+    var roleEl = $('#role');
+    if (roleEl && !reducedMotion) {
+      var roles = ['Mobile Engineer', 'Android · Kotlin', 'iOS · Swift', 'BLE · IoT'], ri = 0;
+      setInterval(function () {
+        if (document.hidden) return;
+        roleEl.classList.add('out');
+        setTimeout(function () {
+          ri = (ri + 1) % roles.length;
+          roleEl.textContent = roles[ri];
+          roleEl.classList.remove('out');
+        }, 280);
+      }, 3400);
+    }
+
+    /* ═════════ Pause off-screen CSS animations (orbit, hero floaters) ═════════ */
+    function pauseWhenHidden(el, cls) {
+      if (!el) return;
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { el.classList.toggle(cls, !en.isIntersecting); });
+      }).observe(el);
+    }
+    pauseWhenHidden($('.orbit-wrap'), 'paused');
+    var hero = $('#home');
+    var heroVisible = true;
+    new IntersectionObserver(function (entries) {
+      heroVisible = entries[0].isIntersecting;
+      hero.classList.toggle('offscreen', !heroVisible);
+    }).observe(hero);
+
+    /* ═════════ Case study lightbox (opens from the clicked card) ═════════ */
+    var lb = $('#lightbox');
+    var lbPanel = lb.querySelector('.lightbox-panel');
+    var lbImg = $('#lightbox-img');
+    var lbTitle = $('#lightbox-title');
+    var lbLink = $('#lightbox-link');
     var lbLastFocus = null;
 
-    function openLightbox(src, title) {
+    function openLightbox(src, title, from) {
+      if (from && !reducedMotion) {
+        var r = from.getBoundingClientRect();
+        var targetW = Math.min(1150, window.innerWidth * 0.94);
+        lbPanel.style.setProperty('--lb-s', Math.max(0.3, Math.min(1, r.width / targetW)).toFixed(3));
+        lbPanel.style.setProperty('--lb-dx', (r.left + r.width / 2 - window.innerWidth / 2).toFixed(1) + 'px');
+        lbPanel.style.setProperty('--lb-dy', (r.top + r.height / 2 - window.innerHeight / 2).toFixed(1) + 'px');
+      }
       lbImg.src = src; // full image is only fetched here, on first open
       lbImg.alt = title + ' — full case study';
       lbTitle.textContent = title;
@@ -1530,16 +2039,14 @@
       document.body.style.overflow = 'hidden';
       lb.querySelector('.lightbox-close').focus();
     }
-
     function closeLightbox() {
       lb.hidden = true;
       document.body.style.overflow = '';
       if (lbLastFocus) lbLastFocus.focus();
     }
-
     document.querySelectorAll('.pcover').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        openLightbox(btn.getAttribute('data-study'), btn.getAttribute('data-study-title'));
+        openLightbox(btn.getAttribute('data-study'), btn.getAttribute('data-study-title'), btn);
       });
     });
     lb.addEventListener('click', function (e) {
@@ -1549,50 +2056,130 @@
       if (e.key === 'Escape' && !lb.hidden) closeLightbox();
     });
 
-    if (reducedMotion) return; // skip pointer-driven 3D below
+    if (reducedMotion) return; // everything below is motion / pointer-driven
 
-    /* ── Hero: phone + text follow the pointer in 3D ── */
-    var phone = document.getElementById('phone');
-    var heroText = document.getElementById('hero-text');
-    var hero = document.getElementById('home');
-    var targetRX = 6, targetRY = -18, curRX = 6, curRY = -18;
+    /* ═════════ Phone screen comes alive: steps count up, then tick live ═════════ */
+    var stepsEl = $('#steps'), goalEl = $('#goalpct'), bpmEl = $('#bpm');
+    var GOAL = 16200, steps = 12480;
+    function showSteps() {
+      stepsEl.textContent = Math.round(steps).toLocaleString('en-US');
+      goalEl.textContent = Math.round(steps / GOAL * 100) + '% of daily goal';
+    }
+    if (stepsEl && goalEl && bpmEl) {
+      var s0 = performance.now() + 600, sDur = 1800;
+      stepsEl.textContent = '0';
+      (function stepsIn(now) {
+        var p = Math.max(0, Math.min((now - s0) / sDur, 1));
+        var cur = steps * (1 - Math.pow(1 - p, 3));
+        stepsEl.textContent = Math.round(cur).toLocaleString('en-US');
+        goalEl.textContent = Math.round(cur / GOAL * 100) + '% of daily goal';
+        if (p < 1) requestAnimationFrame(stepsIn);
+        else {
+          setInterval(function () {
+            if (document.hidden || !heroVisible) return;
+            steps += 2 + Math.floor(Math.random() * 8);
+            showSteps();
+          }, 2200);
+          setInterval(function () {
+            if (document.hidden || !heroVisible) return;
+            bpmEl.textContent = 114 + Math.floor(Math.random() * 9);
+          }, 1400);
+        }
+      })(performance.now());
+    }
+
+    /* ═════════ Hero: phone + text follow the pointer in 3D (loop sleeps when settled) ═════════ */
+    var phone = $('#phone');
+    var heroText = $('#hero-text');
+    var targetRX = 6, targetRY = -18, curRX = 6, curRY = -18, phoneRaf = 0;
+
+    function lerpPhone() {
+      curRX += (targetRX - curRX) * 0.08;
+      curRY += (targetRY - curRY) * 0.08;
+      phone.style.transform = 'rotateY(' + curRY.toFixed(2) + 'deg) rotateX(' + curRX.toFixed(2) + 'deg)';
+      if (Math.abs(targetRX - curRX) > 0.01 || Math.abs(targetRY - curRY) > 0.01) {
+        phoneRaf = requestAnimationFrame(lerpPhone);
+      } else { phoneRaf = 0; }
+    }
+    function kickPhone() { if (!phoneRaf) phoneRaf = requestAnimationFrame(lerpPhone); }
 
     hero.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;
       var r = hero.getBoundingClientRect();
-      var nx = ((e.clientX - r.left) / r.width) * 2 - 1;  // -1..1
+      var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
       var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
       targetRY = -18 + nx * 14;
       targetRX = 6 + ny * -10;
       heroText.style.transform = 'translate3d(' + nx * -8 + 'px,' + ny * -6 + 'px,0)';
+      kickPhone();
     });
     hero.addEventListener('pointerleave', function () {
       targetRX = 6; targetRY = -18;
       heroText.style.transform = '';
+      kickPhone();
     });
 
-    (function lerpPhone() {
-      curRX += (targetRX - curRX) * 0.08;
-      curRY += (targetRY - curRY) * 0.08;
-      phone.style.transform = 'rotateY(' + curRY.toFixed(2) + 'deg) rotateX(' + curRX.toFixed(2) + 'deg)';
-      requestAnimationFrame(lerpPhone);
-    })();
-
-    /* ── Generic tilt cards (.tilt) with glare tracking ── */
+    /* ═════════ Tilt cards with glare tracking (writes batched per frame) ═════════ */
     var MAX_TILT = 10;
     document.querySelectorAll('.tilt').forEach(function (card) {
-      card.addEventListener('pointermove', function (e) {
-        var r = card.getBoundingClientRect();
-        var nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-        var ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+      var raf = 0, nx = 0, ny = 0;
+      function apply() {
+        raf = 0;
         card.style.transform =
           'rotateY(' + (nx * MAX_TILT) + 'deg) rotateX(' + (ny * -MAX_TILT) + 'deg) translateZ(8px)';
         card.style.setProperty('--gx', ((nx + 1) * 50) + '%');
         card.style.setProperty('--gy', ((ny + 1) * 50) + '%');
+      }
+      card.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        var r = card.getBoundingClientRect();
+        nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        if (!raf) raf = requestAnimationFrame(apply);
       });
       card.addEventListener('pointerleave', function () {
+        if (raf) { cancelAnimationFrame(raf); raf = 0; }
         card.style.transform = '';
       });
     });
+
+    if (!finePointer) return; // magnetic buttons + custom cursor are mouse-only
+
+    /* ═════════ Magnetic buttons (uses the `translate` property so hover lifts still work) ═════════ */
+    document.querySelectorAll('.btn, .nav-cta').forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        var x = (e.clientX - r.left - r.width / 2) * 0.22;
+        var y = (e.clientY - r.top - r.height / 2) * 0.32;
+        el.style.translate = x.toFixed(1) + 'px ' + y.toFixed(1) + 'px';
+      });
+      el.addEventListener('pointerleave', function () { el.style.translate = ''; });
+    });
+
+    /* ═════════ Cursor ring (native cursor stays; ring trails it and grows over links) ═════════ */
+    var ring = document.createElement('div');
+    ring.className = 'cursor-ring';
+    ring.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ring);
+    var rx = 0, ry = 0, rtx = 0, rty = 0, ringRaf = 0;
+    function ringLoop() {
+      rx += (rtx - rx) * 0.22;
+      ry += (rty - ry) * 0.22;
+      ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0) translate(-50%,-50%)';
+      if (Math.abs(rtx - rx) > 0.2 || Math.abs(rty - ry) > 0.2) ringRaf = requestAnimationFrame(ringLoop);
+      else ringRaf = 0;
+    }
+    ringMove = function (e) {
+      if (!ring.classList.contains('on')) { rx = rtx = e.clientX; ry = rty = e.clientY; ring.classList.add('on'); }
+      rtx = e.clientX; rty = e.clientY;
+      if (!ringRaf) ringRaf = requestAnimationFrame(ringLoop);
+    };
+    document.addEventListener('pointerover', function (e) {
+      ring.classList.toggle('hot', !!(e.target.closest && e.target.closest('a, button, .tilt')));
+    });
+    document.addEventListener('pointerdown', function () { ring.classList.add('down'); });
+    document.addEventListener('pointerup', function () { ring.classList.remove('down'); });
+    root.addEventListener('mouseleave', function () { ring.classList.remove('on'); });
   })();
   </script>
 </body>
