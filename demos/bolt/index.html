@@ -1,39 +1,359 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BOLT — Interactive demo</title>
-  <style>
-    /* Standalone demo page. Works inside the portfolio popup (iframe) or on its own.
-       Replace everything inside <main> with the real demo. */
-    :root { --bg:#05060f; --text:#eef0ff; --dim:#9aa0c3; --grad:linear-gradient(135deg,#8b5cf6,#22d3ee); }
-    * { margin:0; padding:0; box-sizing:border-box; }
-    body {
-      min-height:100vh; background:radial-gradient(circle at 50% 30%, #14163a, var(--bg) 65%);
-      color:var(--text); font-family:'Inter',system-ui,sans-serif;
-      display:grid; place-items:center; text-align:center; padding:2rem;
-    }
-    .bolt { width:84px; height:84px; margin:0 auto 1.4rem; filter:drop-shadow(0 0 24px rgba(139,92,246,.6)); animation:pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { transform:scale(1.08); filter:drop-shadow(0 0 36px rgba(34,211,238,.7)); } }
-    h1 { font-size:clamp(2rem,6vw,3.2rem); letter-spacing:.2em; font-weight:800;
-      background:var(--grad); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-    p { color:var(--dim); margin-top:.8rem; line-height:1.6; max-width:42ch; }
-    a { display:inline-block; margin-top:1.6rem; color:var(--text); font-size:.85rem; text-decoration:none;
-      border:1px solid rgba(255,255,255,.14); padding:.55rem 1.1rem; border-radius:99px; }
-    a:hover { border-color:rgba(139,92,246,.6); }
-    @media (prefers-reduced-motion: reduce) { .bolt { animation:none; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BOLT · Interactive demo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05060f">
+<style>
+:root{
+  --bg:#05060f; --panel:#0c0e1d; --raised:#12152a; --line:rgba(255,255,255,.09);
+  --fg:#eef0ff; --muted:#8a90b2; --violet:#8b5cf6; --cyan:#22d3ee; --amber:#fbbf24; --red:#f87171; --green:#34d399;
+  --grad:linear-gradient(135deg,#8b5cf6,#22d3ee);
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 20% -10%,rgba(139,92,246,.14),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(34,211,238,.08),transparent 60%),var(--bg);
+  color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 40px}
+
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 18px}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:.2s}
+.back:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+h1{font-size:clamp(20px,3vw,28px);letter-spacing:.01em;font-weight:700}
+h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;flex:1 1 280px}
+.tag{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:1000px){.stage{grid-template-columns:minmax(0,1fr)}}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--line);border-radius:18px}
+
+/* 3D viewport */
+.view{position:relative;overflow:hidden;height:clamp(520px,82vh,880px)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;font-size:12px;color:var(--muted);pointer-events:none}
+.hud.tl{left:14px;top:12px;display:flex;gap:8px;pointer-events:auto}
+.hud.bl{left:14px;bottom:10px}
+.hud.br{right:14px;bottom:10px;display:flex;gap:6px;pointer-events:auto}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(5,6,15,.6);backdrop-filter:blur(8px);font-size:12px;color:var(--muted);transition:.2s}
+button.pill:hover{color:var(--fg);border-color:rgba(255,255,255,.28)}
+button.pill.sel{color:#fff;border-color:transparent;background:var(--grad)}
+
+/* how it works */
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:760px){.below{grid-template-columns:minmax(0,1fr)}}
+.box{padding:16px 18px}
+.box h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.tablet-col .diagram{width:100%;max-width:600px}
+.diagram svg{display:block;width:100%;height:auto}
+.lk path{stroke:rgba(255,255,255,.16);stroke-width:2;stroke-linejoin:round}
+.nd{fill:var(--raised);stroke:rgba(255,255,255,.2);stroke-width:1.5;transition:.25s}
+.nd.act{stroke:var(--cyan);fill:rgba(34,211,238,.14);filter:drop-shadow(0 0 8px rgba(34,211,238,.5))}
+.nd.big{fill:#161a35}.scr{fill:#070816;stroke:rgba(255,255,255,.1)}.ln{fill:none;stroke:rgba(255,255,255,.22)}
+#dg .tt{fill:var(--fg);font:600 14px system-ui,sans-serif}
+#dg .ts{fill:var(--muted);font:11.5px system-ui,sans-serif}
+#dg .lb{fill:var(--muted);font:600 11px system-ui,sans-serif;letter-spacing:.08em}
+.pk{filter:drop-shadow(0 0 6px currentColor)}.pk.dn{fill:#22d3ee;color:#22d3ee}.pk.up{fill:#a78bfa;color:#a78bfa}
+.dgcap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--muted)}
+#dgCall{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cyan)}
+.dgkey i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 6px 0 12px;vertical-align:middle}
+.dgkey i.dn{background:#22d3ee}.dgkey i.up{background:#a78bfa}
+
+.layers{display:flex;flex-direction:column;gap:6px}
+.layer{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px;transition:.2s}
+.layer small{color:var(--muted);margin-left:auto;font-size:12px}
+.layer.on{border-color:var(--cyan);background:rgba(34,211,238,.1);box-shadow:0 0 18px -6px var(--cyan)}
+.layer.up.on{border-color:var(--violet);background:rgba(139,92,246,.12);box-shadow:0 0 18px -6px var(--violet)}
+#call{margin-top:10px;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--cyan);min-height:1.5em}
+.chartbox canvas{width:100%;height:170px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* tablet */
+.tablet-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.tablet{width:100%;max-width:600px;background:linear-gradient(145deg,#1a1d33,#0a0b16);border-radius:30px;padding:14px;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(255,255,255,.12),0 0 60px -20px rgba(139,92,246,.45);position:relative}
+.tablet::before{content:"";position:absolute;left:50%;top:5px;width:6px;height:6px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transform:translateX(-50%)}
+.screen{background:#070816;border-radius:18px;overflow:hidden;min-height:500px;display:flex;flex-direction:column;position:relative;border:1px solid rgba(255,255,255,.06)}
+.appbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.appbar .t{color:var(--fg);font-weight:600;font-size:13px;margin-right:auto}
+.state{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line);color:var(--muted)}
+.state.run{color:var(--cyan);border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+.state.ok{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.state.bad{color:var(--red);border-color:rgba(248,113,113,.5);background:rgba(248,113,113,.08)}
+.ro{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.ro b{color:var(--fg);font-weight:600}
+.body{flex:1;position:relative;display:flex}
+.pane{position:absolute;inset:0;padding:16px;overflow-y:auto;display:none;flex-direction:column;gap:12px;animation:in .3s ease}
+.pane.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.foot{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.foot .msg{flex:1;font-size:12px;color:var(--muted);min-height:1.4em}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:600;font-size:14px;transition:.18s}
+.btn:hover:not(:disabled){border-color:rgba(255,255,255,.3)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff}
+.btn.stop{background:#7f1d1d;border-color:#ef4444;color:#fff;letter-spacing:.08em;min-width:96px}
+.btn.stop:hover:not(:disabled){background:#b91c1c}
+.btn.sm{padding:7px 12px;font-size:13px}
+
+/* welcome / menu */
+.hero{margin:auto;text-align:center;max-width:360px}
+.hero .mark{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 12px 40px -10px rgba(139,92,246,.8)}
+.hero h3{font-size:22px}
+.hero p{color:var(--muted);font-size:13.5px;margin:6px 0 18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:auto 0}
+.mcard{text-align:left;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--raised);transition:.2s;display:flex;flex-direction:column;gap:6px}
+.mcard:hover{border-color:var(--violet);transform:translateY(-2px)}
+.mcard b{font-size:17px}.mcard span{font-size:12.5px;color:var(--muted)}
+.mcard svg{width:28px;height:28px;stroke:var(--cyan);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* manual */
+.manual{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;flex:1;min-height:0}
+.mapwrap{position:relative;height:330px;aspect-ratio:1/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:crosshair;touch-action:none;align-self:center}
+.mapwrap canvas{width:100%;height:100%;display:block}
+.dot{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:2px solid var(--violet);box-shadow:0 0 0 0 rgba(139,92,246,.6);transition:background .2s}
+.dot.on{background:var(--cyan);animation:pulse 1.2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.tgt{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border:2px dashed var(--amber);border-radius:50%;display:none}
+.zone{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;font-size:10px;font-weight:700;display:grid;place-items:center;background:rgba(5,6,15,.75);border:1.5px solid var(--muted);color:var(--muted);transition:.25s}
+.zone.act{border-color:var(--cyan);color:#001018;background:var(--cyan)}
+.zone.done{border-color:var(--green);color:var(--green)}
+.zone.skip{opacity:.35}
+.mapwrap .ax{position:absolute;left:6px;top:4px;font-size:9px;color:rgba(255,255,255,.6);pointer-events:none}
+.ctrl{display:flex;flex-direction:column;gap:12px;justify-content:center}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center}
+.pad .btn{padding:0;display:grid;place-items:center;font-size:18px}
+.pad .u{grid-column:2}
+.stepper{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:6px 8px;background:var(--raised)}
+.stepper b{font-size:12.5px;letter-spacing:.06em}
+.hint{font-size:12.5px;color:var(--muted)}
+
+/* auto */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted);transition:.18s}
+.chip.on{color:#fff;border-color:var(--violet);background:rgba(139,92,246,.18)}
+.bar{height:8px;border-radius:6px;background:var(--raised);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--grad);transition:width .3s}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sensor{display:none;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--raised)}
+.sensor .h{display:flex;justify-content:space-between;margin-bottom:4px}.sensor b{color:var(--cyan);font:600 12px ui-monospace,Menlo,monospace;letter-spacing:0}
+.sensor canvas{width:100%;height:64px;display:block}
+.pane.running .sensor{display:block}.pane.running [data-back],.pane.running #btnAuto{display:none}
+.autolayout{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;flex:1;min-height:0}
+
+.banner{display:none;margin:0 14px;margin-top:10px;padding:8px 12px;border-radius:10px;font-size:12.5px;color:#fecaca;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.4)}
+.banner.on{display:block}
+
+/* modal inside the tablet */
+.modal{position:absolute;inset:0;background:rgba(3,4,10,.72);backdrop-filter:blur(4px);display:none;place-items:center;z-index:5;padding:20px}
+.modal.on{display:grid}
+.dialog{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:320px;text-align:center;animation:in .25s}
+.dialog h4{font-size:17px;margin-bottom:6px}.dialog p{font-size:13px;color:var(--muted);margin-bottom:16px}
+.dialog .row{justify-content:center}
+
+.autobar{display:flex;align-items:center;gap:12px;font-size:13px}
+.autobar .live{color:var(--cyan);font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.autobar .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--cyan);animation:pulse 1.2s infinite}
+.autobar .live.off{color:var(--muted)}.autobar .live.off::before{background:var(--muted);animation:none}
+.tablet.auto .body,.tablet.auto .appbar{pointer-events:none}
+.press{transform:scale(.95)!important;box-shadow:0 0 0 7px rgba(139,92,246,.4)!important}
+.note{max-width:600px;font-size:12.5px;color:var(--muted);text-align:center}
+.note kbd{font:11px ui-monospace,monospace;padding:1px 6px;border:1px solid var(--line);border-radius:5px}
+footer{margin-top:26px;color:var(--muted);font-size:12.5px;text-align:center}
+@media (max-width:520px){.manual,.autolayout{grid-template-columns:minmax(0,1fr)}.mapwrap{justify-self:center}.cards{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <main>
-    <svg class="bolt" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-      <polygon points="13 2 4 14 12 14 11 22 20 10 12 10 13 2"/>
-    </svg>
-    <h1>BOLT</h1>
-    <p>The interactive demo is in progress. This page is the placeholder that the portfolio popup loads.</p>
-    <a href="../../index.html#projects" target="_top">← Back to portfolio</a>
-  </main>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html#projects" target="_top">← Portfolio</a>
+    <h1><b>BOLT</b> · Interactive demo</h1>
+    <p class="sub">A tablet app driving a 3-axis gantry over a massage table.</p>
+  </header>
+
+  <div class="stage">
+    <!-- LEFT: machine -->
+    <div>
+      <div class="card view" id="view">
+        <canvas id="gl" aria-label="3D view of the gantry"></canvas>
+        <div class="hud tl">
+          <span class="pill" id="hudPos">X 0 · Y 0 · Z 0 mm</span>
+        </div>
+        <div class="hud bl">Drag to rotate · scroll to zoom</div>
+        <div class="hud br">
+          <button class="pill sel" data-cam="iso">3/4</button>
+          <button class="pill" data-cam="top">Top</button>
+          <button class="pill" data-cam="side">Side</button>
+        </div>
+      </div>
+
+      <div class="below">
+        <div class="card box">
+          <div class="chartbox">
+            <h2 style="margin-bottom:8px">Axis speed · live</h2>
+            <canvas id="chart"></canvas>
+            <div class="legend"><span><i style="background:#a78bfa"></i>X</span><span><i style="background:#22d3ee"></i>Y</span><span><i style="background:#fbbf24"></i>Z</span></div>
+          </div>
+        </div>
+        <div class="card box">
+          <h2>Inside the app · one call, top to bottom</h2>
+          <div class="layers" id="layers">
+            <div class="layer" data-l="ui">Screen <small>shows the state</small></div>
+            <div class="layer" data-l="vm">ViewModel <small>holds screen state</small></div>
+            <div class="layer" data-l="dom">Domain <small>decides what and when</small></div>
+            <div class="layer" data-l="port">Motor interface <small>hardware contract</small></div>
+            <div class="layer" data-l="drv">Driver <small>talks to the drives</small></div>
+          </div>
+          <div id="call">&nbsp;</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: tablet -->
+    <div class="tablet-col">
+      <div class="tablet">
+        <div class="screen" id="screen">
+          <div class="appbar">
+            <span class="t">Gantry Control</span>
+            <span class="state" id="appState">Idle</span>
+            <span class="ro" id="appPos">X <b>0</b> Y <b>0</b> Z <b>0</b></span>
+          </div>
+          <div class="banner" id="banner">Position unknown after a stop. Home the arm before moving.</div>
+          <div class="body">
+            <!-- welcome -->
+            <section class="pane on" data-pane="welcome">
+              <div class="hero">
+                <div class="mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div>
+                <h3>Welcome</h3>
+                <p>The arm homes first, then waits for you. It never moves on its own.</p>
+                <button class="btn primary" id="btnStart">Start</button>
+              </div>
+            </section>
+            <!-- menu -->
+            <section class="pane" data-pane="menu">
+              <div class="h">Choose a mode</div>
+              <div class="cards">
+                <button class="mcard" data-go="manual">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>
+                  <b>Manual</b><span>Tap the surface or use the arrows.</span>
+                </button>
+                <button class="mcard" data-go="auto">
+                  <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.2"/><circle cx="18" cy="9" r="2.2"/><circle cx="8" cy="18" r="2.2"/><path d="M8 6.5 16 8.5M17 11l-7.5 5.5"/></svg>
+                  <b>Automated</b><span>Visits each zone in order.</span>
+                </button>
+              </div>
+              <div class="row" style="justify-content:center">
+                <button class="btn sm" id="btnPark">Park &amp; finish</button>
+              </div>
+            </section>
+            <!-- manual -->
+            <section class="pane" data-pane="manual">
+              <div class="manual">
+                <div class="mapwrap" id="map" aria-label="Work surface, tap to set a target">
+                  <canvas id="mapCanvas" width="60" height="180"></canvas>
+                  <span class="ax">HEAD END</span>
+                  <div class="tgt" id="tgt"></div>
+                  <div class="dot" id="dot"></div>
+                </div>
+                <div class="ctrl">
+                  <div class="hint">Tap the surface: a <b>safe move</b> lifts, travels, then lowers. Arrows slide along it.</div>
+                  <div class="pad">
+                    <button class="btn u" data-arrow="0,-1" aria-label="Up">↑</button>
+                    <button class="btn" data-arrow="-1,0" style="grid-row:2;grid-column:1" aria-label="Left">←</button>
+                    <button class="btn" data-arrow="0,1" style="grid-row:2;grid-column:2" aria-label="Down">↓</button>
+                    <button class="btn" data-arrow="1,0" style="grid-row:2;grid-column:3" aria-label="Right">→</button>
+                  </div>
+                  <div class="stepper"><button class="btn sm" id="lighter">Lighter</button><b id="depthVal">DEPTH 4 MM</b><button class="btn sm" id="deeper">Deeper</button></div>
+                  <button class="btn sm" data-back>← Back</button>
+                </div>
+              </div>
+            </section>
+            <!-- auto -->
+            <section class="pane" data-pane="auto">
+              <div class="autolayout">
+                <div class="mapwrap" id="map2">
+                  <canvas id="mapCanvas2" width="60" height="180"></canvas>
+                  <span class="ax">HEAD END</span>
+                  <div class="dot" id="dot2"></div>
+                </div>
+                <div class="ctrl">
+                  <div class="h">Zones</div>
+                  <div class="chips" id="chips"></div>
+                  <div class="stepper"><button class="btn sm" id="tMinus">−</button><b id="tVal">6 S PER ZONE</b><button class="btn sm" id="tPlus">+</button></div>
+                  <div class="bar"><i id="prog"></i></div>
+                  <div class="hint" id="autoMsg">Ready.</div>
+                  <div class="sensor"><div class="h">Pressure sensor <b id="sensorVal">0.0 N</b></div><canvas id="sensorChart"></canvas></div>
+                  <div class="row"><button class="btn primary" id="btnAuto">Start automated</button><button class="btn sm" data-back>← Back</button></div>
+                </div>
+              </div>
+            </section>
+            <!-- complete -->
+            <section class="pane" data-pane="done">
+              <div class="hero">
+                <div class="mark" style="background:linear-gradient(135deg,#34d399,#22d3ee)"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+                <h3>Session complete</h3>
+                <p id="doneMsg">The arm is returning home.</p>
+              </div>
+            </section>
+            <div class="modal" id="modal"><div class="dialog"><h4>Move the arm?</h4><p>The arm will travel to its home position. Keep the work area clear.</p><div class="row"><button class="btn" id="mNo">Cancel</button><button class="btn primary" id="mYes">Confirm</button></div></div></div>
+          </div>
+          <div class="foot">
+            <span class="msg" id="msg">Press Start.</span>
+            <button class="btn" id="btnHome" style="display:none">Home</button>
+            <button class="btn stop" id="btnStop">STOP</button>
+          </div>
+        </div>
+      </div>
+      <div class="autobar" id="autobar"><span class="live" id="autoLabel">Autoplay</span><button class="btn sm" id="autoBtn">Take control</button></div>
+      <p class="note">Simulation speed
+        <button class="pill" data-sim="1">1×</button> <button class="pill sel" data-sim="2">2×</button> <button class="pill" data-sim="4">4×</button>
+        &nbsp;· Try <b>STOP</b> mid-move: the arm forgets its position and must home again, like the real app.</p>
+      <div class="card box diagram">
+        <h2>From the tablet to the machine</h2>
+        <svg id="dg" viewBox="0 0 600 275" role="img" aria-label="The tablet talks over USB to an RS-485 adapter, then one serial bus to three axis drives, each driving a motor">
+          <defs><linearGradient id="dgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+          <g class="lk" fill="none">
+            <path id="rt0" d="M106 128 H300 V45 H470"/>
+            <path id="rt1" d="M106 128 H470"/>
+            <path id="rt2" d="M106 128 H300 V211 H470"/>
+          </g>
+          <text class="lb" x="135" y="116" text-anchor="middle">USB</text>
+          <text class="lb" x="276" y="116" text-anchor="middle">RS-485</text>
+          <text class="lb" x="300" y="266" text-anchor="middle">one serial line shared by the three drives</text>
+          <rect class="nd big" x="10" y="68" width="96" height="120" rx="14"/>
+          <rect class="scr" x="19" y="77" width="78" height="102" rx="7"/>
+          <rect x="27" y="87" width="38" height="5" rx="2.5" fill="url(#dgG)"/>
+          <rect x="27" y="100" width="62" height="24" rx="5" class="ln"/>
+          <rect x="27" y="134" width="29" height="18" rx="5" fill="url(#dgG)"/>
+          <rect x="60" y="134" width="29" height="18" rx="5" class="ln"/>
+          <text class="tt" x="58" y="208" text-anchor="middle">Tablet</text>
+          <text class="ts" x="58" y="225" text-anchor="middle">Android app</text>
+          <rect class="nd" x="165" y="100" width="88" height="56" rx="10"/>
+          <text class="tt" x="209" y="125" text-anchor="middle">Adapter</text>
+          <text class="ts" x="209" y="142" text-anchor="middle">USB ↔ RS-485</text>
+          <rect class="nd" id="dgD0" x="330" y="22" width="100" height="46" rx="10"/><text class="tt" x="380" y="43" text-anchor="middle">Drive X</text><text class="ts" x="380" y="59" text-anchor="middle">axis drive</text>
+          <rect class="nd" id="dgD1" x="330" y="105" width="100" height="46" rx="10"/><text class="tt" x="380" y="126" text-anchor="middle">Drive Y</text><text class="ts" x="380" y="142" text-anchor="middle">axis drive</text>
+          <rect class="nd" id="dgD2" x="330" y="188" width="100" height="46" rx="10"/><text class="tt" x="380" y="209" text-anchor="middle">Drive Z</text><text class="ts" x="380" y="225" text-anchor="middle">axis drive</text>
+          <rect class="nd" id="dgM0" x="470" y="22" width="120" height="46" rx="23"/><text class="tt" x="530" y="43" text-anchor="middle">Motor X</text><text class="ts" x="530" y="59" text-anchor="middle">across the table</text>
+          <rect class="nd" id="dgM1" x="470" y="105" width="120" height="46" rx="23"/><text class="tt" x="530" y="126" text-anchor="middle">Motor Y</text><text class="ts" x="530" y="142" text-anchor="middle">along the table</text>
+          <rect class="nd" id="dgM2" x="470" y="188" width="120" height="46" rx="23"/><text class="tt" x="530" y="209" text-anchor="middle">Motor Z</text><text class="ts" x="530" y="225" text-anchor="middle">up and down</text>
+        </svg>
+        <div class="dgcap"><span id="dgCall">&nbsp;</span><span class="dgkey"><i class="dn"></i>command<i class="up"></i>reply</span></div>
+      </div>
+
+    </div>
+  </div>
+  <footer>Simplified, illustrative simulation. Names, sizes and speeds are not those of any real product.</footer>
+</div>
+
+<script src="bolt.js"></script>
 </body>
 </html>
