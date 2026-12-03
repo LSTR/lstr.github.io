@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lester Narvasta | Mobile Engineer</title>
-  <meta name="description" content="Mobile Software Engineer specializing in high-performance Android & iOS applications — Kotlin, Swift, Compose, SwiftUI.">
+  <title>Lester Narvasta | Mobile Software Engineer — Android, iOS &amp; Connected Devices</title>
+  <meta name="description" content="Mobile Software Engineer with 8+ years building high-performance Android &amp; iOS apps — Kotlin, Swift, Compose, SwiftUI, Bluetooth LE and connected hardware. Fitness, delivery and telecom platforms. Based in Lima, Peru.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Lester Narvasta">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,10 +15,22 @@
   <meta name="theme-color" content="#05060f">
   <link rel="canonical" href="https://lester.is-a.dev/">
 
-  <meta property="og:title" content="Lester Narvasta | Mobile Engineer">
-  <meta property="og:description" content="Mobile Software Engineer with 8+ years building high-performance Android & iOS applications.">
+  <meta property="og:site_name" content="Lester Narvasta">
+  <meta property="og:title" content="Lester Narvasta | Mobile Software Engineer">
+  <meta property="og:description" content="8+ years building high-performance Android &amp; iOS apps — Kotlin, Swift, Compose, BLE and connected hardware. See my work in fitness, delivery and telecom.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://lester.is-a.dev/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://lester.is-a.dev/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Lester Narvasta — Mobile Software Engineer">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Lester Narvasta | Mobile Software Engineer">
+  <meta name="twitter:description" content="8+ years building high-performance Android &amp; iOS apps — Kotlin, Swift, Compose, BLE and connected hardware.">
+  <meta name="twitter:image" content="https://lester.is-a.dev/og-image.jpg">
+  <meta name="twitter:site" content="@LesterNarvasta">
 
   <script type="application/ld+json">
   {
@@ -25,6 +38,8 @@
     "@type": "Person",
     "name": "Lester Narvasta",
     "jobTitle": "Mobile Software Engineer",
+    "description": "Mobile Software Engineer with 8+ years building high-performance Android and iOS applications, including Bluetooth LE connected hardware.",
+    "image": "https://lester.is-a.dev/profile-pic.jpg",
     "url": "https://lester.is-a.dev",
     "address": { "@type": "PostalAddress", "addressLocality": "Lima", "addressCountry": "PE" },
     "knowsAbout": ["Android", "iOS", "Kotlin", "Swift", "Jetpack Compose", "SwiftUI", "Bluetooth Low Energy", "GraphQL", "Firebase", "Kotlin Multiplatform"],
@@ -1171,6 +1186,12 @@
     .pdemo:hover .play { background: #fff; box-shadow: none; }
     .pdemo:hover .play svg { fill: #6d4ae0; }
     .pdemo .play, .pdemo .play svg { transition: background 0.35s, fill 0.35s, box-shadow 0.35s; }
+    .pdemo:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pdemo:disabled:hover { border-color: rgba(139, 92, 246, 0.5); }
+    .pdemo:disabled:hover::before { transform: scaleX(0); }
+    .pdemo:disabled:hover small { color: var(--text-dim); }
+    .pdemo:disabled:hover .play { background: var(--grad); box-shadow: 0 0 16px rgba(139, 92, 246, 0.5); }
+    .pdemo:disabled:hover .play svg { fill: #fff; }
     .pdemo:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
     .demo-modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: clamp(0.6rem, 3vw, 2rem); }
@@ -1437,34 +1458,7 @@
 
         <div class="projects-grid">
 
-          <article class="pcard tilt reveal rv-left" style="--d: 0s;">
-            <div class="glare"></div>
-            <button class="pcover" data-study="./src/assets/experiences/delivery-full.jpg" data-study-title="Delivery Platform" aria-label="View the full Delivery Platform case study">
-              <img src="./src/assets/experiences/delivery-cover.jpg" alt="Delivery Platform — dashboard, courier app and POS printer" loading="lazy" width="800" height="391">
-              <span class="pcover-hint">View case study ↗</span>
-            </button>
-            <div class="picon">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-            </div>
-            <div class="prole">Mobile Commerce &amp; Logistics</div>
-            <h3>Delivery Platform</h3>
-            <p>
-              Multi-tenant delivery &amp; commerce ecosystem connecting restaurants,
-              couriers and customers — order management, logistics, payments and
-              business intelligence across multiple markets.
-            </p>
-            <ul class="phl">
-              <li>Led Android architecture and platform evolution</li>
-              <li>Real-time order &amp; delivery tracking with GraphQL data layers</li>
-              <li>Thermal printer &amp; POS integrations, offline-first reliability</li>
-            </ul>
-            <div class="pmetric">400+ businesses</div>
-            <div class="ptags">
-              <span>Kotlin</span><span>Jetpack Compose</span><span>GraphQL</span><span>Firebase</span>
-            </div>
-          </article>
-
-          <article class="pcard warm tilt reveal rv-flip" style="--d: 0.12s;">
+          <article class="pcard warm tilt reveal rv-left" style="--d: 0s;">
             <div class="glare"></div>
             <button class="pcover" data-study="./src/assets/experiences/fitness-full.jpg" data-study-title="Fitness Platform" aria-label="View the full Fitness Platform case study">
               <img src="./src/assets/experiences/fitness-cover.jpg" alt="Fitness Platform — Concept2 rower, workout app, Apple Watch and Polar sensor" loading="lazy" width="800" height="352">
@@ -1492,9 +1486,50 @@
             <!-- DEMO BUTTONS: add one <button class="pdemo"> per demo. data-demo = path to the demo HTML,
                  data-demo-mode = "page" (opens the file in a new tab) or "modal" (popup over this page). -->
             <div class="pactions">
-              <button class="pdemo" type="button" data-demo="./demos/bolt/index.html" data-demo-title="BOLT" data-demo-mode="page">
+              <button class="pdemo" type="button" disabled aria-disabled="true" data-demo="./demos/bolt/index.html" data-demo-title="BOLT" data-demo-mode="page">
                 <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
-                <span class="pdemo-name">BOLT</span> <small>Start demo</small>
+                <span class="pdemo-name">BOLT</span> <small>Coming soon</small>
+              </button>
+              <button class="pdemo" type="button" data-demo="./demos/core-hf/index.html" data-demo-title="CORE H&amp;F" data-demo-mode="page">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
+                <span class="pdemo-name">CORE H&amp;F</span> <small>Start demo</small>
+              </button>
+              <button class="pdemo" type="button" data-demo="./demos/strong/index.html" data-demo-title="Strong" data-demo-mode="page">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
+                <span class="pdemo-name">Strong</span> <small>Start demo</small>
+              </button>
+            </div>
+          </article>
+
+          <article class="pcard tilt reveal rv-flip" style="--d: 0.12s;">
+            <div class="glare"></div>
+            <button class="pcover" data-study="./src/assets/experiences/delivery-full.jpg" data-study-title="Delivery Platform" aria-label="View the full Delivery Platform case study">
+              <img src="./src/assets/experiences/delivery-cover.jpg" alt="Delivery Platform — dashboard, courier app and POS printer" loading="lazy" width="800" height="391">
+              <span class="pcover-hint">View case study ↗</span>
+            </button>
+            <div class="picon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+            </div>
+            <div class="prole">Mobile Commerce &amp; Logistics</div>
+            <h3>Delivery Platform</h3>
+            <p>
+              Multi-tenant delivery &amp; commerce ecosystem connecting restaurants,
+              couriers and customers — order management, logistics, payments and
+              business intelligence across multiple markets.
+            </p>
+            <ul class="phl">
+              <li>Led Android architecture and platform evolution</li>
+              <li>Real-time order &amp; delivery tracking with GraphQL data layers</li>
+              <li>Thermal printer &amp; POS integrations, offline-first reliability</li>
+            </ul>
+            <div class="pmetric">400+ businesses</div>
+            <div class="ptags">
+              <span>Kotlin</span><span>Jetpack Compose</span><span>GraphQL</span><span>Firebase</span>
+            </div>
+            <div class="pactions">
+              <button class="pdemo" type="button" data-demo="./demos/llamafood/index.html" data-demo-title="Llamafood" data-demo-mode="page">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
+                <span class="pdemo-name">Llamafood</span> <small>Start demo</small>
               </button>
             </div>
           </article>
@@ -1523,6 +1558,12 @@
             <div class="pmetric">Large-scale ops · reliable offline access</div>
             <div class="ptags">
               <span>Kotlin</span><span>Google Maps</span><span>Firebase</span><span>REST APIs</span>
+            </div>
+            <div class="pactions">
+              <button class="pdemo" type="button" data-demo="./demos/verizon/index.html" data-demo-title="Verizon Enterprise" data-demo-mode="page">
+                <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><polygon points="7 4 20 12 7 20"></polygon></svg></span>
+                <span class="pdemo-name">Verizon Enterprise</span> <small>Start demo</small>
+              </button>
             </div>
           </article>
 

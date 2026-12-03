@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strong · Interactive demo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#05060f">
+<style>
+:root{
+  --bg:#05060f; --panel:#0c0e1d; --raised:#12152a; --line:rgba(255,255,255,.09);
+  --fg:#eef0ff; --muted:#8a90b2; --violet:#8b5cf6; --cyan:#22d3ee; --amber:#fbbf24; --red:#f87171; --green:#34d399;
+  --grad:linear-gradient(135deg,#8b5cf6,#22d3ee);
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 20% -10%,rgba(139,92,246,.14),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(34,211,238,.08),transparent 60%),var(--bg);
+  color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 18px}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:.2s}
+.back:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+h1{font-size:clamp(20px,3vw,28px);letter-spacing:.01em;font-weight:700}
+h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;flex:1 1 280px}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),var(--panel);border:1px solid var(--line);border-radius:18px}
+.rig{container-type:inline-size;display:grid;grid-template-columns:54fr 46fr;align-items:end;overflow:hidden;padding:0}
+.left{grid-column:1;grid-row:1;padding:16px 0 16px 18px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.rig .tablet-col{grid-column:2;grid-row:1;padding:14px 12px 0 0;margin-bottom:max(0px,calc((54cqw - 18px)*.2143 - 70px + 16px))}
+.armB{display:none}
+.left>svg{margin-top:auto}
+@media (max-width:1000px){
+  .rig{grid-template-columns:minmax(0,1fr);overflow:visible}
+  .rig .tablet-col{grid-column:1;grid-row:1;padding:14px 14px 0;margin-bottom:0}
+  .left{grid-column:1;grid-row:2;padding:0 18px 16px 0;padding-left:0}
+  .left>h2,.left>.ctl{margin-left:18px}
+  .left{padding-top:calc(100cqw*.0455);padding-right:0}
+  .left>h2{display:none}
+  .left>svg{order:1;margin-right:0}
+  .left>.ctl{order:2;margin-right:18px}
+  .armA{display:none}.armB{display:inline}
+  .rig{overflow:hidden}
+}
+.box{padding:16px 18px}
+.box h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:12px}
+.scene svg{display:block;width:100%;height:auto;overflow:visible}
+.scene .floor{stroke:rgba(255,255,255,.14);stroke-width:2}
+.scene text{font-family:system-ui,sans-serif}
+.pill{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(5,6,15,.6);font-size:12px;color:var(--muted)}
+.ctl{margin-right:18px;display:flex;flex-direction:column;gap:12px}
+.ctlrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:600;font-size:14px;transition:.18s}
+.btn:hover{border-color:rgba(255,255,255,.3)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#fff}
+.btn.stop{background:#7f1d1d;border-color:#ef4444;color:#fff}
+.sliders{display:none;grid-template-columns:1fr 1fr;gap:14px}
+.sliders.on{display:grid}
+@media (max-width:560px){.sliders{grid-template-columns:1fr}}
+.sl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.sl label b{color:var(--fg);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#8b5cf6}
+.hint{font-size:12.5px;color:var(--muted)}
+.mode{font-size:12px;color:var(--muted);margin-left:auto}
+
+/* tablet */
+.tablet-col{display:flex;flex-direction:column;align-items:center}
+.tablet{width:100%;max-width:600px;background:linear-gradient(145deg,#1a1d33,#0a0b16);border-radius:30px;padding:14px;box-shadow:0 30px 70px -20px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(255,255,255,.12),0 0 60px -20px rgba(139,92,246,.45);position:relative}
+.tablet::before{content:"";position:absolute;left:50%;top:5px;width:6px;height:6px;border-radius:50%;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15);transform:translateX(-50%)}
+.screen{background:#070816;border-radius:18px;overflow:hidden;min-height:520px;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.06)}
+.appbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);flex-wrap:wrap}
+.appbar .t{color:var(--fg);font-weight:600;font-size:13px;margin-right:auto}
+.state{padding:3px 10px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--line);color:var(--muted)}
+.state.run{color:var(--cyan);border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.08)}
+.state.ok{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.pane{padding:14px;display:none;flex-direction:column;gap:10px;flex:1;animation:in .3s ease}
+.pane.on{display:flex}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.h{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.tile{border:1px solid var(--line);background:var(--raised);border-radius:12px;padding:8px 12px;min-width:0}
+.tile .v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .u{font-size:11px;color:var(--muted);font-weight:500;margin-left:3px}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px}
+.big .v{font-size:clamp(40px,8vw,58px);background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.01em}
+.phase{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.phase .p{font-size:20px;font-weight:800;letter-spacing:.06em;transition:color .15s}
+.phase.drive .p{color:var(--cyan)}.phase.rec .p{color:#a78bfa}
+.bar{height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--cyan)}
+.phase.rec .bar i{background:#a78bfa}
+.grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.charts canvas{width:100%;height:112px;display:block}
+.zones{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:8px}
+.zones i{height:8px;border-radius:4px;background:var(--c);opacity:.3;transition:opacity .2s}
+.zones i.on{opacity:1}
+.zones b{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6);left:50%;transition:left .3s}
+.zl{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
+.zl span:first-child{font-weight:700;letter-spacing:.04em}
+.hr .v{color:var(--red)}
+.hr .v::before{content:"\2665";font-size:15px;margin-right:5px;display:inline-block}
+.hr.beat .v::before{transform:scale(1.35)}
+.prog .row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.prog .bar{height:10px}.prog .bar i{background:var(--grad)}
+.center{margin:auto;text-align:center;max-width:320px}
+.mark{width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:var(--grad);display:grid;place-items:center;box-shadow:0 12px 40px -10px rgba(139,92,246,.8)}
+.mark svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:16px;text-align:left}
+.step{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted);padding:9px 12px;border:1px solid var(--line);border-radius:10px;opacity:.5;transition:.3s}
+.step.on{opacity:1;color:var(--fg)}
+.step.ok{opacity:1;color:var(--fg);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.07)}
+.step i{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.step.on i{background:var(--cyan);animation:bl 1s infinite}.step.ok i{background:var(--green);animation:none}
+@keyframes bl{50%{opacity:.25}}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sum .tile:first-child{grid-column:1/-1}
+.sum .tile .v{font-size:26px}
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../index.html#projects">&larr; Portfolio</a>
+  <h1><b>Strong</b> &middot; Interactive demo</h1>
+  <p class="sub">A rowing machine with a tablet in front showing live workout data while you row.</p>
+</header>
+
+<div class="card rig">
+<section class="tablet-col">
+    <div class="tablet">
+      <div class="screen">
+        <div class="appbar"><span class="t">Strong</span><span class="state" id="stBle">BLE</span></div>
+
+        <div class="pane on" id="pConn">
+          <div class="center">
+            <div class="mark"><svg viewBox="0 0 24 24"><path d="M6.5 7.5l11 9-5.5 4.5v-17l5.5 4.5-11 9"/></svg></div>
+            <h3 id="connTitle">Connecting&hellip;</h3>
+            <div class="steps">
+              <div class="step" id="s1"><i></i>Rower connected via Bluetooth</div>
+              <div class="step" id="s3"><i></i>Piece: 2000 m</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="pWork">
+          <div class="top">
+            <div class="tile big"><div class="h">Pace /500m</div><div class="v" id="vPace">--:--</div><div class="zones" id="zones"><i style="--c:#60a5fa"></i><i style="--c:#2dd4bf"></i><i style="--c:#facc15"></i><i style="--c:#fb923c"></i><i style="--c:#f43f5e"></i><b id="zMark"></b></div><div class="zl"><span id="zName">Zone</span><span id="zRange"></span></div></div>
+            <div class="tile phase" id="phase"><div class="h">Stroke</div><div class="p" id="phTxt">CATCH</div><div class="bar"><i id="phBar"></i></div></div>
+          </div>
+          <div class="grid6">
+            <div class="tile"><div class="h">Stroke rate</div><div class="v"><span id="vSpm">--</span><span class="u">spm</span></div></div>
+            <div class="tile"><div class="h">Power</div><div class="v"><span id="vW">--</span><span class="u">W</span></div></div>
+            <div class="tile hr" id="hrTile"><div class="h">Heart rate</div><div class="v"><span id="vHr">--</span><span class="u">bpm</span></div></div>
+            <div class="tile"><div class="h">Distance</div><div class="v"><span id="vD">0</span><span class="u">m</span></div></div>
+            <div class="tile"><div class="h">Time</div><div class="v" id="vT">0:00</div></div>
+            <div class="tile"><div class="h">Calories</div><div class="v"><span id="vC">0</span><span class="u">cal</span></div></div>
+          </div>
+          <div class="charts">
+            <div class="tile"><div class="h">Force curve <span id="pk" style="float:right;text-transform:none;letter-spacing:0"></span></div><canvas id="cF"></canvas></div>
+            <div class="tile"><div class="h">Pace over distance</div><canvas id="cP"></canvas></div>
+          </div>
+          <div class="tile prog"><div class="row"><span id="progL">2000 m piece</span><span id="progR">0%</span></div><div class="bar"><i id="progB"></i></div></div>
+        </div>
+
+        <div class="pane" id="pSum">
+          <div class="h">Workout summary</div>
+          <div class="sum">
+            <div class="tile big"><div class="h">Average pace /500m</div><div class="v" id="sPace">--</div></div>
+            <div class="tile"><div class="h">Avg stroke rate</div><div class="v"><span id="sSpm">--</span><span class="u">spm</span></div></div>
+            <div class="tile"><div class="h">Avg power</div><div class="v"><span id="sW">--</span><span class="u">W</span></div></div>
+            <div class="tile"><div class="h">Distance</div><div class="v"><span id="sD">--</span><span class="u">m</span></div></div>
+            <div class="tile"><div class="h">Time</div><div class="v" id="sT">--</div></div>
+          </div>
+          <p class="hint" id="sMsg" style="text-align:center;margin-top:auto">Great piece! Restarting&hellip;</p>
+        </div>
+
+        <div class="pane" id="pIdle">
+          <div class="center"><div class="mark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><h3>Ready to row</h3><p class="hint" style="margin-top:6px">Set a target pace and stroke rate, then press Start.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+<section class="left scene"><h2>Rower &middot; side view</h2>
+<div class="ctl">
+      <div class="ctlrow">
+        <button class="btn primary" id="takeBtn" type="button">Take control</button>
+        <button class="btn" id="goBtn" type="button" hidden>Start</button>
+        <span class="mode" id="modeTxt">Autoplay &middot; looping demo piece</span>
+      </div>
+      <div class="sliders" id="sliders">
+        <div class="sl"><label for="paceSl">Target pace /500m <b id="paceLb">2:05</b></label><input id="paceSl" type="range" min="90" max="160" step="1" value="125"></div>
+        <div class="sl"><label for="spmSl">Stroke rate <b id="spmLb">24 spm</b></label><input id="spmSl" type="range" min="16" max="36" step="1" value="24"></div>
+      </div>
+      <p class="hint" id="hint">The 2000 m piece is time-lapsed &times;10 so a loop lasts about a minute. Stroke rate drives the animation tempo.</p>
+    </div>
+  
+<svg id="svg" viewBox="0 0 770 380" role="img" aria-label="Animated side view of a person on a rowing machine">
+      <defs>
+        <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+      </defs>
+      <line class="floor" x1="20" y1="336" x2="770" y2="336"/>
+      <!-- machine frame -->
+      <g stroke="#2a2f55" stroke-width="10" stroke-linecap="round" fill="none">
+        <line x1="150" y1="332" x2="150" y2="304"/>
+        <line x1="150" y1="304" x2="580" y2="304"/>
+        <line x1="560" y1="304" x2="600" y2="332"/>
+      </g>
+      <rect x="140" y="296" width="440" height="9" rx="4" fill="#3a4075"/>
+      <!-- footrest -->
+      <g>
+        <line x1="490" y1="300" x2="528" y2="262" stroke="#5b63a8" stroke-width="9" stroke-linecap="round"/>
+        <line x1="512" y1="268" x2="524" y2="280" stroke="#5b63a8" stroke-width="4"/>
+      </g>
+      <!-- flywheel -->
+      <g transform="translate(602 262)">
+        <circle r="54" fill="#0e1124" stroke="#3a4075" stroke-width="5"/>
+        <g id="wheel">
+          <g stroke="rgba(34,211,238,.55)" stroke-width="5" stroke-linecap="round">
+            <line x1="-40" y1="0" x2="40" y2="0"/><line x1="0" y1="-40" x2="0" y2="40"/>
+            <line x1="-28" y1="-28" x2="28" y2="28"/><line x1="28" y1="-28" x2="-28" y2="28"/>
+          </g>
+          <circle r="42" fill="none" stroke="rgba(139,92,246,.45)" stroke-width="2" stroke-dasharray="6 8"/>
+        </g>
+        <circle r="10" fill="url(#gl)"/>
+      </g>
+      <!-- chain / strap -->
+      <line id="chain" x1="582" y1="244" x2="570" y2="240" stroke="#9aa0c8" stroke-width="3" stroke-dasharray="5 3"/>
+      <!-- seat -->
+      <g id="seat"><rect x="-26" y="-7" width="52" height="12" rx="6" fill="#4a52a0"/><rect x="-18" y="5" width="36" height="5" rx="2" fill="#2a2f55"/></g>
+      <!-- rower -->
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <line id="shin" stroke="#7c6be0" stroke-width="15"/>
+        <line id="thigh" stroke="#8b5cf6" stroke-width="18"/>
+        <line id="torso" stroke="#22d3ee" stroke-width="24"/>
+        <line id="upper" stroke="#a5f3fc" stroke-width="11"/>
+        <line id="fore" stroke="#a5f3fc" stroke-width="10"/>
+      </g>
+      <circle id="head" r="14" fill="#eef0ff"/>
+      <ellipse id="shoe" rx="16" ry="6" fill="#eef0ff"/>
+      <rect id="handle" x="-4" y="-9" width="8" height="18" rx="3" fill="#fbbf24"/>
+      <!-- monitor arm mounted to the front frame -->
+      <g stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <line x1="600" y1="332" x2="668" y2="332" stroke="#2a2f55" stroke-width="10"/>
+        <line x1="668" y1="332" x2="668" y2="215" stroke="#3a4075" stroke-width="12"/>
+        <line class="armA" x1="668" y1="215" x2="760" y2="215" stroke="#3a4075" stroke-width="12"/>
+        <rect class="armA" x="748" y="196" width="22" height="38" rx="5" fill="#5b63a8" stroke="none"/>
+        <line class="armB" x1="668" y1="215" x2="668" y2="-24" stroke="#3a4075" stroke-width="12"/>
+        <rect class="armB" x="640" y="-34" width="56" height="12" rx="5" fill="#5b63a8" stroke="none"/>
+      </g>
+      <text x="20" y="358" font-size="12" fill="#8a90b2">Catch &rarr; Drive &rarr; Finish &rarr; Recovery</text>
+    </svg>
+</section>
+</div>
+<footer>Simplified, illustrative simulation. Values are not from any real product.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var clamp=function(x,a,b){return x<a?a:x>b?b:x};
+var sm=function(x){x=clamp(x,0,1);return x*x*(3-2*x)};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var TL=10, DIST=2000, DF=0.38;
+
+function fmtPace(s){s=Math.round(s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function fmtTime(s){s=Math.floor(s);return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function wattsFromPace(p){var x=p/500;return 2.8/(x*x*x)}
+
+/* ---- SVG refs ---- */
+var E={};["seat","shin","thigh","torso","upper","fore","head","shoe","handle","chain","wheel"].forEach(function(k){E[k]=$(k)});
+var ANK={x:508,y:268}, HIPY=268, L=100, AL=70;
+function ik(ax,ay,bx,by,l1,l2,sign){
+  var dx=bx-ax,dy=by-ay,d=Math.min(Math.hypot(dx,dy),l1+l2-.01);
+  var ang=Math.atan2(dy,dx),A=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1));
+  var t=ang+sign*A;return{x:ax+l1*Math.cos(t),y:ay+l1*Math.sin(t)};
+}
+function setL(el,a,b){el.setAttribute("x1",a.x);el.setAttribute("y1",a.y);el.setAttribute("x2",b.x);el.setAttribute("y2",b.y)}
+function pose(u){
+  var p,lean,a;
+  if(u<DF){var d=u/DF;p=sm(d);lean=30-55*sm((d-.25)/.75);a=1-sm((d-.6)/.4)}
+  else{var q=(u-DF)/(1-DF);a=sm(q/.3);lean=-25+55*sm((q-.1)/.5);p=1-sm((q-.4)/.6)}
+  var sx=425-113*p, hip={x:sx,y:HIPY}, r=lean*Math.PI/180;
+  var sh={x:hip.x+L*Math.sin(r),y:hip.y-L*Math.cos(r)};
+  var hd={x:sh.x+27*Math.sin(r),y:sh.y-27*Math.cos(r)};
+  var H={x:sh.x+35+70*a,y:215+25*a};
+  var knee=ik(hip.x,hip.y,ANK.x,ANK.y,L,L,-1);
+  var elb=ik(sh.x,sh.y,H.x,H.y,AL,AL,1);
+  E.seat.setAttribute("transform","translate("+sx+" 288)");
+  setL(E.thigh,hip,knee);setL(E.shin,knee,ANK);setL(E.torso,hip,sh);setL(E.upper,sh,elb);setL(E.fore,elb,H);
+  E.head.setAttribute("cx",hd.x);E.head.setAttribute("cy",hd.y);
+  E.shoe.setAttribute("cx",ANK.x+4);E.shoe.setAttribute("cy",ANK.y+8);
+  E.handle.setAttribute("transform","translate("+H.x+" "+H.y+")");
+  E.chain.setAttribute("x1",584);E.chain.setAttribute("y1",244);E.chain.setAttribute("x2",H.x+3);E.chain.setAttribute("y2",H.y);
+}
+
+/* ---- canvases ---- */
+var cF=$("cF"),cP=$("cP");
+function fit(c){var d=Math.min(window.devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;
+  if(w&&(c.width!==Math.round(w*d)||c.height!==Math.round(h*d))){c.width=Math.round(w*d);c.height=Math.round(h*d)}
+  var x=c.getContext("2d");x.setTransform(c.width/Math.max(w,1),0,0,c.height/Math.max(h,1),0,0);return{x:x,w:w,h:h}}
+var fmax=0;(function(){for(var i=0;i<=200;i++){var x=i/200,v=Math.pow(x,.85)*Math.pow(1-x,1.25);if(v>fmax)fmax=v}})();
+function fcurve(x){return Math.pow(x,.85)*Math.pow(1-x,1.25)/fmax}
+
+/* ---- state ---- */
+var S={phase:"connect",pt:0,u:0,spm:22,tgtSpm:22,tgtPace:128,pace:128,watts:0,w:0,dist:0,el:0,cal:0,
+  strokes:0,sumSpm:0,sumW:0,pts:[],peak:0,ghost:0,cur:0,hr:78,wheel:0,wSpeed:0,control:false,run:false,noise:0};
+var ctl={pace:125,spm:24};
+
+function show(id){["pConn","pWork","pSum","pIdle"].forEach(function(k){$(k).classList.toggle("on",k===id)})}
+function badge(){
+  var on=S.phase==="work"||S.phase==="summary";
+  $("stBle").textContent=on?"Rower connected":"Rower: "+(S.phase==="connect"?"connecting":"idle");
+  $("stBle").className="state "+(on?"ok":"run");
+}
+function startConnect(){S.phase="connect";S.pt=0;show("pConn");["s1","s3"].forEach(function(k){$(k).className="step"});$("connTitle").textContent="Connecting…";badge()}
+function startWork(){
+  S.phase="work";S.pt=0;S.u=0;S.dist=0;S.el=0;S.cal=0;S.strokes=0;S.sumSpm=0;S.sumW=0;S.pts=[];S.peak=0;S.ghost=0;S.cur=0;
+  S.pace=S.tgtPace=control()?ctl.pace:128;S.spm=S.tgtSpm=control()?ctl.spm:22;S.watts=wattsFromPace(S.pace);S.hr=92;
+  newStroke();show("pWork");badge();
+}
+function control(){return S.control}
+function endWork(){
+  S.phase="summary";S.pt=0;show("pSum");badge();
+  var n=Math.max(S.strokes,1);
+  $("sPace").textContent=S.dist>1?fmtPace(S.el/S.dist*500):"--:--";
+  $("sSpm").textContent=Math.round(S.sumSpm/n);$("sW").textContent=Math.round(S.sumW/n);
+  $("sD").textContent=Math.round(S.dist);$("sT").textContent=fmtTime(S.el);
+  $("sMsg").textContent=S.control?"Press Start to row again.":"Great piece! Restarting…";
+  S.run=false;syncBtn();
+}
+function newStroke(){
+  S.noise=(Math.random()-.5)*2;
+  S.cur=clamp(S.pace*(1+S.noise*.012),80,200);
+  S.watts=wattsFromPace(S.cur);
+  S.ghost=S.peak;S.peak=1.2*S.watts*60/Math.max(S.spm,10);
+}
+function strokeEnd(){
+  S.strokes++;S.sumSpm+=S.spm;S.sumW+=S.watts;
+  S.pts.push({d:S.dist,p:S.cur});if(S.pts.length>80)S.pts.shift();
+  newStroke();
+}
+
+/* ---- control ---- */
+function syncBtn(){
+  var g=$("goBtn");g.hidden=!S.control;g.textContent=S.run?"Stop":"Start";g.className="btn "+(S.run?"stop":"");
+}
+$("takeBtn").addEventListener("click",function(){
+  S.control=!S.control;
+  $("takeBtn").textContent=S.control?"Resume autoplay":"Take control";
+  $("takeBtn").className="btn "+(S.control?"":"primary");
+  $("sliders").classList.toggle("on",S.control);
+  $("modeTxt").textContent=S.control?"Manual · you set pace and stroke rate":"Autoplay · looping demo piece";
+  if(S.control){S.run=false;S.phase="idle";S.pt=0;show("pIdle");badge()}else{startConnect()}
+  syncBtn();
+});
+$("goBtn").addEventListener("click",function(){
+  if(S.run){endWork()}else{S.run=true;startWork()}
+  syncBtn();
+});
+function sl(){ctl.pace=+$("paceSl").value;ctl.spm=+$("spmSl").value;$("paceLb").textContent=fmtPace(ctl.pace);$("spmLb").textContent=ctl.spm+" spm"}
+$("paceSl").addEventListener("input",sl);$("spmSl").addEventListener("input",sl);sl();
+
+/* ---- drawing ---- */
+function drawForce(){
+  var c=fit(cF),x=c.x,w=c.w,h=c.h;if(!w)return;x.clearRect(0,0,w,h);
+  var pad=4,bw=w-pad*2,bh=h-16;
+  x.strokeStyle="rgba(255,255,255,.08)";x.lineWidth=1;
+  for(var i=0;i<4;i++){var y=pad+bh*i/3;x.beginPath();x.moveTo(pad,y);x.lineTo(w-pad,y);x.stroke()}
+  var scale=Math.max(S.peak,S.ghost,300)*1.05;
+  function path(frac,peak){x.beginPath();for(var i=0;i<=60;i++){var t=i/60*frac;var px=pad+bw*(t*DF/DF)*(DF/DF)*0+pad*0+bw*t;var py=pad+bh*(1-peak*fcurve(t)/scale);if(i)x.lineTo(px,py);else x.moveTo(px,py)}}
+  if(S.ghost>0){path(1,S.ghost);x.strokeStyle="rgba(255,255,255,.22)";x.setLineDash([4,4]);x.lineWidth=1.5;x.stroke();x.setLineDash([])}
+  var frac=S.phase==="work"?(S.u<DF?S.u/DF:1):0;
+  if(frac>0){
+    path(frac,S.peak);x.strokeStyle="#22d3ee";x.lineWidth=2.5;x.stroke();
+    x.lineTo(pad+bw*frac,pad+bh);x.lineTo(pad,pad+bh);x.closePath();
+    var g=x.createLinearGradient(0,pad,0,pad+bh);g.addColorStop(0,"rgba(34,211,238,.35)");g.addColorStop(1,"rgba(139,92,246,.05)");x.fillStyle=g;x.fill();
+  }
+  x.fillStyle="#8a90b2";x.font="10px system-ui,sans-serif";x.fillText("catch",pad,h-3);x.textAlign="right";x.fillText("finish",w-pad,h-3);x.textAlign="left";
+  $("pk").textContent=S.phase==="work"?"peak "+Math.round(S.peak*(frac>=1?1:Math.max(frac,.3)))+" N":"";
+}
+function drawPace(){
+  var c=fit(cP),x=c.x,w=c.w,h=c.h;if(!w)return;x.clearRect(0,0,w,h);
+  var l=30,r=6,t=6,b=14,bw=w-l-r,bh=h-t-b,lo=95,hi=145;
+  x.font="10px system-ui,sans-serif";x.fillStyle="#8a90b2";x.strokeStyle="rgba(255,255,255,.08)";x.lineWidth=1;
+  [100,120,140].forEach(function(v){var y=t+bh*(v-lo)/(hi-lo);x.beginPath();x.moveTo(l,y);x.lineTo(w-r,y);x.stroke();x.fillText(fmtPace(v),0,y+3)});
+  var X=function(d){return l+bw*d/DIST},Y=function(p){return t+bh*(clamp(p,lo,hi)-lo)/(hi-lo)};
+  if(S.phase==="work"||S.phase==="summary"){
+    x.setLineDash([3,4]);x.strokeStyle="rgba(251,191,36,.6)";x.beginPath();x.moveTo(l,Y(S.tgtPace));x.lineTo(w-r,Y(S.tgtPace));x.stroke();x.setLineDash([]);
+  }
+  if(S.pts.length>1){
+    x.beginPath();S.pts.forEach(function(q,i){var px=X(q.d),py=Y(q.p);if(i)x.lineTo(px,py);else x.moveTo(px,py)});
+    x.strokeStyle="#8b5cf6";x.lineWidth=2.2;x.lineJoin="round";x.stroke();
+    var q=S.pts[S.pts.length-1];x.fillStyle="#22d3ee";x.beginPath();x.arc(X(q.d),Y(q.p),3.5,0,7);x.fill();
+  }
+  x.fillStyle="#8a90b2";x.fillText("0",l,h-2);x.textAlign="right";x.fillText("2000 m",w-r,h-2);x.textAlign="left";
+}
+var last={};
+function txt(id,v){if(last[id]!==v){last[id]=v;$(id).textContent=v}}
+
+/* ---- targets for autoplay ---- */
+function autoTargets(f){
+  if(f<.18)return[128,22];if(f<.45)return[123,24];if(f<.75)return[119,26];if(f<.9)return[115,28];return[109,31];
+}
+
+/* ---- main loop ---- */
+var prev=performance.now();
+function frame(now){
+  var dt=Math.min((now-prev)/1000,.05);prev=now;
+  S.pt+=dt;
+  if(S.phase==="connect"){
+    var t=S.pt;
+    $("s1").className="step "+(t>2.0?"ok":t>.4?"on":"");$("s3").className="step "+(t>2.8?"ok":t>2.0?"on":"");
+    if(t>2.0)$("connTitle").textContent="Rower connected";
+    if(t>4.0)startWork();
+    S.u=0;S.wSpeed*=.97;
+  }else if(S.phase==="work"){
+    if(!S.control){var tg=autoTargets(S.dist/DIST);S.tgtPace=tg[0];S.tgtSpm=tg[1]}
+    else{S.tgtPace=ctl.pace;S.tgtSpm=ctl.spm}
+    var k=1-Math.exp(-dt*1.2);
+    S.pace=lerp(S.pace,S.tgtPace,k);S.spm=lerp(S.spm,S.tgtSpm,k);
+    var uPrev=S.u;S.u+=dt*S.spm/60;
+    var speed=500/S.cur;
+    S.dist+=speed*dt*TL;S.el+=dt*TL;S.cal+=(S.watts*4+300)/3600*dt*TL;
+    // within-stroke speed surge on drive is illustrative only
+    var f=clamp(S.dist/DIST,0,1);
+    var hrT=100+60*f+(S.spm-20)*1.6+(S.watts-170)*.12;S.hr=lerp(S.hr,hrT,1-Math.exp(-dt*.5));
+    if(S.u>=1){S.u-=1;strokeEnd()}
+    if(S.dist>=DIST){S.dist=DIST;S.run=false;endWork();syncBtn()}
+  }else if(S.phase==="summary"){
+    S.u=0;S.wSpeed*=.97;
+    if(!S.control&&S.pt>6.5)startConnect();
+  }else{S.u=0;S.wSpeed*=.97}
+
+  // flywheel: spins up on drive, decays on recovery
+  if(S.phase==="work"){
+    if(S.u<DF)S.wSpeed=lerp(S.wSpeed,9+S.spm*.18,1-Math.exp(-dt*9));
+    else S.wSpeed*=Math.exp(-dt*.7);
+  }
+  S.wheel+=S.wSpeed*dt*57;
+  E.wheel.setAttribute("transform","rotate("+(S.wheel%360).toFixed(1)+")");
+  pose(S.u);
+
+  // tablet
+  var working=S.phase==="work";
+  if(working){
+    var drive=S.u<DF;
+    var ph=$("phase");ph.className="tile phase "+(drive?"drive":"rec");
+    txt("phTxt",drive?"DRIVE":"RECOVERY");
+    $("phBar").style.width=((drive?S.u/DF:(S.u-DF)/(1-DF))*100).toFixed(1)+"%";
+    txt("vPace",fmtPace(S.cur));txt("vSpm",String(Math.round(S.spm)));txt("vW",String(Math.round(S.watts)));
+    txt("vD",String(Math.floor(S.dist)));txt("vT",fmtTime(S.el));txt("vC",String(Math.round(S.cal)));
+    var zi=S.cur>135?0:S.cur>125?1:S.cur>115?2:S.cur>105?3:4,zc=["#60a5fa","#2dd4bf","#facc15","#fb923c","#f43f5e"],zn=["Z1 · Easy","Z2 · Steady","Z3 · Tempo","Z4 · Hard","Z5 · Sprint"],zr=["slower than 2:15","2:05 – 2:15","1:55 – 2:05","1:45 – 1:55","faster than 1:45"];
+    var zs=$("zones").children;for(var q=0;q<5;q++)zs[q].className=q===zi?"on":"";
+    $("zMark").style.left=(clamp((150-S.cur)/55,0,1)*100).toFixed(1)+"%";
+    $("zName").textContent=zn[zi];$("zName").style.color=zc[zi];$("zRange").textContent=zr[zi]+" /500m";
+    txt("vHr",String(Math.round(S.hr+Math.sin(now/230)*1.5)));
+    $("hrTile").classList.toggle("beat",Math.sin(now/1000*S.hr/60*6.283)>0.6);
+    $("progB").style.width=(S.dist/DIST*100).toFixed(1)+"%";
+    txt("progR",Math.round(S.dist/DIST*100)+"%  ·  "+Math.max(0,Math.round(DIST-S.dist))+" m to go");
+    txt("progL","2000 m piece · ×10 time-lapse");
+    drawForce();drawPace();
+  }else if(S.phase==="summary"){drawPace()}
+  requestAnimationFrame(frame);
+}
+window.addEventListener("resize",function(){if(S.phase==="work"){drawForce();drawPace()}});
+startConnect();syncBtn();
+requestAnimationFrame(frame);
+window.__strong=S;
+})();
+</script>
+</body>
+</html>

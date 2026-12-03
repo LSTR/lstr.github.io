@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verizon Enterprise · Interactive demo</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#06101a">
+<style>
+:root{
+  --bg:#06101a; --panel:#0b1622; --raised:#112031; --line:rgba(255,255,255,.09);
+  --fg:#eaf2fb; --muted:#8aa0b8; --accent:#2dd4bf; --accent2:#60a5fa; --violet:#a78bfa; --amber:#fbbf24; --red:#f87171; --green:#34d399;
+  --grad:linear-gradient(135deg,#2dd4bf,#60a5fa);
+}
+*{box-sizing:border-box;margin:0}
+html{color-scheme:dark}
+body{background:radial-gradient(1200px 600px at 20% -10%,rgba(45,212,191,.12),transparent 60%),radial-gradient(900px 500px at 100% 0,rgba(96,165,250,.09),transparent 60%),var(--bg);
+  color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:18px clamp(14px,3vw,32px) 40px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:6px 0 18px}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:.2s}
+.back:hover{color:var(--fg);border-color:rgba(255,255,255,.25)}
+h1{font-size:clamp(20px,3vw,28px);letter-spacing:.01em;font-weight:700}
+h1 b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:14px;flex:1 1 280px}
+.tag{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.plats{display:flex;gap:6px}
+.btn{padding:9px 16px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:600;font-size:14px;transition:.18s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:rgba(255,255,255,.3)}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--grad);border-color:transparent;color:#04121a}
+.btn.sm{padding:6px 12px;font-size:13px}
+
+.phones{display:flex;gap:clamp(24px,5vw,64px);justify-content:center;flex-wrap:wrap;padding:8px 0}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.plabel{display:flex;justify-content:center}.store{width:44px;height:44px;border-radius:11px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.status{text-align:center;color:var(--muted);font-size:13px;margin-top:6px}
+
+/* phone shell */
+.phone{width:312px;max-width:100%;padding:12px;background:linear-gradient(145deg,#1a2740,#0a111b);box-shadow:0 30px 70px -20px rgba(0,0,0,.8),inset 0 0 0 1.5px rgba(255,255,255,.12),0 0 60px -20px rgba(45,212,191,.35)}
+.phone.ios{border-radius:46px}
+.phone.android{border-radius:30px}
+.scr{position:relative;height:610px;background:#070f19;overflow:hidden;display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.06)}
+.ios .scr{border-radius:36px}.android .scr{border-radius:20px}
+.sbar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;font-size:12px;font-weight:600;position:relative}
+.ios .sbar{padding:6px 26px 0}
+.sbar .isl{position:absolute;left:50%;top:8px;width:84px;height:22px;margin-left:-42px;border-radius:14px;background:#000}
+.android .sbar .isl{width:12px;height:12px;margin-left:-6px;top:11px;border-radius:50%}
+.sbar .ic{display:flex;gap:5px;align-items:center}
+.sbar svg{height:11px;width:auto;fill:currentColor}
+.ahead{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 10px}
+.ahead h2{font-size:19px;margin-right:auto}
+.android .ahead h2{font-size:18px;font-weight:500}
+.acct{font-size:11px;color:var(--muted)}
+.bk{display:none;font-size:22px;line-height:1;color:var(--accent);padding:0 4px}
+.scr.sub .bk{display:block}
+.screens{position:relative;flex:1;min-height:0}
+.screen{position:absolute;inset:0;padding:2px 12px 14px;overflow-y:auto;overflow-x:hidden;display:none;flex-direction:column;gap:10px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen>*{flex:none}
+.screen.on{display:flex;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#0a1522;padding:6px 2px 4px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;color:var(--muted);padding:4px 0;border-radius:14px;transition:.2s}
+.tab svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--accent)}
+.android .tab.on svg{background:rgba(45,212,191,.18);border-radius:12px;padding:3px 10px;width:44px;height:26px;box-sizing:border-box}
+.android .tab svg{width:44px;height:26px;padding:3px 10px;box-sizing:border-box}
+.navb{flex:none;height:22px;display:flex;align-items:center;justify-content:center;background:#0a1522;color:var(--muted);font-size:11px;gap:34px}
+.ios .navb::after{content:"";width:100px;height:4px;border-radius:3px;background:rgba(255,255,255,.7)}
+.android .navb::after{content:"◁   ○   □";letter-spacing:2px}
+
+.box{border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:rgba(255,255,255,.025)}
+.h{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.h b{color:var(--green);letter-spacing:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi small{color:var(--muted);font-size:11.5px}
+.kpi b{display:block;font-size:22px;line-height:1.2}
+.due{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.due b{font-size:22px;display:block;line-height:1.2}
+.due small{color:var(--muted);font-size:11.5px}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.paid,.chip.ok,.chip.online{color:var(--green);border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.08)}
+.chip.due,.chip.open,.chip.deg{color:var(--amber);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.chip.prog{color:var(--accent2);border-color:rgba(96,165,250,.5);background:rgba(96,165,250,.08)}
+
+svg.ch{display:block;width:100%;height:auto}
+.bar{transform-origin:bottom;transform-box:fill-box;animation:grow .8s ease both}
+.bar.last{fill:var(--accent)}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.ax{fill:var(--muted);font-size:9px}
+.ax.v{fill:var(--fg);animation:fade .6s .5s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.donutrow{display:flex;align-items:center;gap:12px}
+.donutrow svg{width:104px;flex:none}
+.seg{fill:none;stroke-width:14;transition:stroke-dasharray 1.1s cubic-bezier(.3,.7,.2,1)}
+.leg{list-style:none;padding:0;font-size:12px;display:flex;flex-direction:column;gap:3px;flex:1}
+.leg li{display:flex;align-items:center;gap:6px}.leg li i{width:9px;height:9px;border-radius:3px;flex:none}.leg li span{margin-left:auto;color:var(--muted)}
+.dctr{fill:var(--fg);font-size:13px;font-weight:700;text-anchor:middle}.dctr2{fill:var(--muted);font-size:7px;text-anchor:middle}
+.sline{fill:none;stroke:var(--accent2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s .2s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.sarea{fill:url(#garea);animation:fade 1s .9s ease both}
+.sdot{fill:var(--accent2);animation:fade .4s 1.6s ease both}
+
+.card{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;cursor:pointer;transition:background .15s,border-color .3s;background:rgba(255,255,255,.02)}
+.card small{display:block;color:var(--muted);font-size:11.5px}
+.card:hover{background:rgba(255,255,255,.05)}
+.card.sel,.site.sel{border-color:var(--accent);background:rgba(45,212,191,.1)}
+.card.nw{animation:in .5s ease;border-color:var(--accent)}
+.ord{flex-direction:column;align-items:stretch;gap:10px}
+.ord .top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.ord .top span{color:var(--muted);font-size:11.5px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr)}
+.stp{text-align:center;font-size:10.5px;color:var(--muted);position:relative;padding-top:20px}
+.stp::before{content:"";position:absolute;top:5px;left:0;right:0;height:3px;background:var(--raised);transition:.4s}
+.stp:first-child::before{left:50%}.stp:last-child::before{right:50%}
+.stp::after{content:"";position:absolute;top:0;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:var(--raised);border:2px solid #263a52;transition:.4s}
+.stp.done{color:var(--fg)}.stp.done::after{background:var(--accent);border-color:var(--accent)}.stp.done::before{background:var(--accent)}
+.stp.cur::after{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.6)}70%{box-shadow:0 0 0 9px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}
+
+.mapbox{padding:0;overflow:hidden;position:relative}
+.mapbox svg{display:block;width:100%;height:auto}
+.water{fill:#0d2b44}.park{fill:#0f2c28}.blk{fill:#0f2234}.rd{stroke:#1b3350;stroke-linecap:round}.hw{stroke:#2b5278;fill:none}
+.pn{cursor:pointer}
+.pn .dot{fill:var(--accent);stroke:#05202a;stroke-width:1.5;transition:.25s}
+.pn .rg{fill:none;stroke:var(--accent);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ring 2.2s ease-out infinite}
+.pn.deg .dot{fill:var(--amber)}.pn.deg .rg{stroke:var(--amber)}
+.pn.sel .dot{stroke:#fff;stroke-width:2.5}
+.pn text{fill:#cfe9f5;font-size:8px;font-weight:600;pointer-events:none}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3);opacity:0}}
+.site{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer;transition:.25s}
+.site small{color:var(--muted);display:block;font-size:11.5px}
+
+.form{display:flex;flex-direction:column;gap:9px}
+.form label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:var(--muted)}
+.form input,.form select,.form textarea{background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px;width:100%;resize:none}
+
+.bd{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.3s;z-index:5}
+.bd.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:6;background:#0e1b2b;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:8px 16px 26px;transform:translateY(105%);transition:transform .4s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;max-height:82%;overflow-y:auto}
+.sheet.on{transform:none}
+.grab{width:38px;height:4px;border-radius:3px;background:rgba(255,255,255,.25);margin:0 auto 4px;flex:none}
+.sheet h3{font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sheet .x{position:absolute;right:12px;top:12px;color:var(--muted);font-size:20px;line-height:1;padding:2px 6px}
+.sheet .li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.sheet .tot{display:flex;justify-content:space-between;font-weight:700;font-size:15px;padding-top:4px}
+.sheet .m{font-size:12.5px;color:var(--muted)}
+.sheet .tags{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:absolute;left:14px;right:14px;bottom:92px;z-index:9;background:#0d2a26;border:1px solid rgba(52,211,153,.6);color:var(--green);padding:10px 14px;border-radius:14px;font-size:13px;font-weight:600;text-align:center;transform:translateY(16px);opacity:0;transition:.35s;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+.tap{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;z-index:20;pointer-events:none;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.7);opacity:0;transform:translate(150px,400px) scale(.7);transition:transform .75s cubic-bezier(.45,.05,.25,1),opacity .3s}
+.tap.show{opacity:1}
+.tap.press{animation:press .35s ease}
+@keyframes press{0%{box-shadow:0 0 0 0 rgba(45,212,191,.8)}50%{background:rgba(45,212,191,.55)}100%{box-shadow:0 0 0 18px rgba(45,212,191,0)}}
+
+footer{margin-top:20px;font-size:12.5px;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){.bar,.pn .rg,.stp.cur::after{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="back" href="../../index.html#projects">← Portfolio</a>
+  <h1><b>Verizon Enterprise</b> · Interactive demo</h1>
+  <p class="sub">Manage your Verizon wireline business accounts for enterprise, medium, and small business services. Get fast access to invoices, orders, payments, locations and support.</p>
+  <div class="plats"><span class="tag">Android</span><span class="tag">iOS</span></div>
+  <button class="btn primary" id="mode" type="button">Take control</button>
+</header>
+
+<div class="phones">
+  <div class="pcol"><div id="ph-ios"></div><div class="plabel"><svg class="store" viewBox="0 0 48 48" role="img" aria-label="App Store"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dc4ff"/><stop offset="1" stop-color="#1673f0"/></linearGradient></defs><rect width="48" height="48" rx="11" fill="url(#gA)"/><g stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M24 11.5 14.5 28"/><path d="M24 11.5 33.5 28"/><path d="M17 37h14" transform="rotate(0)"/><path d="M11.5 31h8.5"/><path d="M28 31h8.5"/></g></svg></div></div>
+  <div class="pcol"><div id="ph-and"></div><div class="plabel"><svg class="store" viewBox="0 0 48 48" role="img" aria-label="Google Play"><rect width="48" height="48" rx="11" fill="#fff"/><path d="M13 9.5v29a1.5 1.5 0 0 0 2.3 1.3L25 24z" fill="#00c3ff"/><path d="M13 9.5a1.5 1.5 0 0 1 2.3-1.3L33 18.5 25 24z" fill="#00e676"/><path d="M13 38.5a1.5 1.5 0 0 0 2.3 1.3L33 29.5 25 24z" fill="#ff3d57"/><path d="M33 18.5l6.3 3.6a2.2 2.2 0 0 1 0 3.8L33 29.5 25 24z" fill="#ffc400"/></svg></div></div>
+</div>
+<p class="status" id="status">Autoplay · same app, two platforms</p>
+<footer>Simplified, illustrative simulation. All data is fictional.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var money=function(n){return "$"+n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var NS="http://www.w3.org/2000/svg";
+
+/* ---------- data ---------- */
+var INVOICES=[
+ {id:"INV-2041",per:"Mar 2026",amt:4218.40,st:"due",items:[["Business lines x 120",2880],["Fleet IoT plans x 60",720.4],["Private network",450],["Taxes & fees",168]]},
+ {id:"INV-2012",per:"Feb 2026",amt:4096.10,st:"paid",items:[["Business lines x 118",2832.1],["Fleet IoT plans x 58",696],["Private network",450],["Taxes & fees",118]]},
+ {id:"INV-1987",per:"Jan 2026",amt:3980.75,st:"paid",items:[["Business lines x 115",2760],["Fleet IoT plans x 55",660.75],["Private network",450],["Taxes & fees",110]]},
+ {id:"INV-1950",per:"Dec 2025",amt:3874.00,st:"paid",items:[["Business lines x 112",2688],["Fleet IoT plans x 50",600],["Private network",450],["Taxes & fees",136]]}
+];
+var ORDERS=[
+ {id:"ORD-7731",what:"40 rugged handsets",site:"Atlanta DC",stage:1},
+ {id:"ORD-7728",what:"200 fleet IoT trackers",site:"Dallas HQ",stage:2},
+ {id:"ORD-7702",what:"Fiber upgrade",site:"Denver Hub",stage:3}
+];
+var STAGES=["Placed","Processing","Shipped","Active"];
+var PAYS=[["Mar 12, 2026","ACH ...4410",4096.10],["Feb 10, 2026","ACH ...4410",3980.75],["Jan 11, 2026","Card ...0932",3874.00]];
+var SITES=[
+ {n:"Seattle Depot",a:"100 Harbor Way, Seattle",l:142,sv:["Broadband 500M","Voice"],st:"online",x:42,y:38},
+ {n:"Denver Hub",a:"850 Larimer Row, Denver",l:268,sv:["Ethernet 1G","Voice"],st:"deg",x:98,y:98},
+ {n:"Dallas HQ",a:"2200 Commerce Ave, Dallas",l:412,sv:["Fiber 10G x2","Voice","IoT"],st:"online",x:142,y:142},
+ {n:"Chicago Cross-dock",a:"300 Lakeshore Blvd, Chicago",l:156,sv:["Ethernet 10G"],st:"online",x:206,y:54},
+ {n:"Atlanta DC",a:"410 Peachtree Loop, Atlanta",l:306,sv:["Ethernet 1G","Voice"],st:"online",x:238,y:118}
+];
+var TICKETS0=[{t:"Roaming data not syncing",m:"TKT-3310 · Network",s:"prog"},{t:"Invoice address update",m:"TKT-3302 · Billing",s:"open"},{t:"SIM swap for van 14",m:"TKT-3297 · Orders",s:"open"}];
+
+var ICONS={
+ home:'<path d="M3 12l9-8 9 8M5 10v10h14V10"/>',
+ invoices:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',
+ orders:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',
+ locations:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ support:'<path d="M4 5h16v11H9l-5 4z"/>'
+};
+var TITLES={home:"Home",invoices:"Invoices",orders:"Orders",locations:"Locations",support:"Support",payments:"Payments"};
+var STATUSBAR='<svg viewBox="0 0 18 11"><rect x="0" y="7" width="3" height="4" rx=".6"/><rect x="5" y="5" width="3" height="6" rx=".6"/><rect x="10" y="2.5" width="3" height="8.5" rx=".6"/><rect x="15" y="0" width="3" height="11" rx=".6"/></svg><svg viewBox="0 0 26 11"><rect x=".5" y=".5" width="22" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="15" height="7" rx="1.5"/><rect x="23.5" y="3.5" width="2" height="4" rx="1"/></svg>';
+
+var runId=0,manual=false;
+function sleep(ms,id){return new Promise(function(res,rej){setTimeout(function(){id===runId?res():rej("cancel")},ms)})}
+
+/* ---------- one app instance per phone ---------- */
+function createApp(host,plat){
+  host.innerHTML='<div class="phone '+plat+'"><div class="scr">'+
+   '<div class="sbar"><span>'+(plat==="ios"?"9:41":"9:41")+'</span><i class="isl"></i><span class="ic">'+STATUSBAR+'</span></div>'+
+   '<div class="ahead"><button class="bk" type="button" aria-label="Back">‹</button><h2 class="atitle">Home</h2><span class="acct">Acme Logistics</span></div>'+
+   '<div class="screens">'+
+    '<section class="screen on" data-s="home">'+
+     '<div class="row2"><div class="box kpi"><small>Active lines</small><b>1,284</b></div><div class="box kpi"><small>Open tickets</small><b class="kT">3</b></div></div>'+
+     '<div class="box due"><div><div class="h" style="margin:0">Balance due</div><b class="dueAmt">$4,218.40</b><small class="dueSub">INV-2041 · due Apr 15</small></div><button class="btn primary sm goPay" type="button">Pay now</button></div>'+
+     '<div class="box"><div class="h">Monthly spend <span>$K</span></div><svg class="ch spend" viewBox="0 0 260 120" aria-label="Monthly spend bar chart"><defs><linearGradient id="gbar'+plat+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2dd4bf" stop-opacity=".6"/></linearGradient></defs><g class="g"></g></svg></div>'+
+     '<div class="box"><div class="h">Usage by service</div><div class="donutrow"><svg viewBox="0 0 100 100" class="donut" aria-label="Usage by service donut"></svg><ul class="leg"></ul></div></div>'+
+     '<div class="box"><div class="h">Data trend · 14 days <b>+12%</b></div><svg class="ch spark" viewBox="0 0 260 64" aria-label="Data trend sparkline"><defs><linearGradient id="garea'+plat+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#60a5fa" stop-opacity=".35"/><stop offset="1" stop-color="#60a5fa" stop-opacity="0"/></linearGradient></defs><g class="g"></g></svg></div>'+
+    '</section>'+
+    '<section class="screen" data-s="invoices"><div class="invList" style="display:flex;flex-direction:column;gap:10px"></div></section>'+
+    '<section class="screen" data-s="orders"><div class="ordList" style="display:flex;flex-direction:column;gap:10px"></div></section>'+
+    '<section class="screen" data-s="locations"><div class="box mapbox"><svg viewBox="0 0 280 190" class="map" aria-label="Site map"></svg></div><div class="h" style="margin:2px 2px 0">5 sites · 1,284 lines</div><div class="siteList" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+    '<section class="screen" data-s="support"><div style="display:flex;align-items:center;justify-content:space-between"><div class="h" style="margin:0">Your tickets</div><button class="btn primary sm newTk" type="button">New ticket</button></div><div class="tkList" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+    '<section class="screen" data-s="payments"><div class="box due"><div><div class="h" style="margin:0">Balance due</div><b class="dueAmt">$4,218.40</b><small class="dueSub">INV-2041 · due Apr 15</small></div><button class="btn primary sm payBtn" type="button">Pay now</button></div><div class="h" style="margin:2px 2px 0">Payment history</div><div class="payList" style="display:flex;flex-direction:column;gap:8px"></div></section>'+
+   '</div>'+
+   '<nav class="tabs">'+["home","invoices","orders","locations","support"].map(function(k){return '<button class="tab'+(k==="home"?" on":"")+'" data-s="'+k+'" type="button"><svg viewBox="0 0 24 24">'+ICONS[k]+'</svg>'+TITLES[k]+'</button>'}).join("")+'</nav>'+
+   '<div class="navb"></div>'+
+   '<div class="bd"></div><div class="sheet"></div><div class="toast"></div><div class="tap"></div>'+
+  '</div></div>';
+  var root=host.firstChild,scr=$("scr");
+  function $(c){return root.querySelector("."+c)}
+  function q(s){return root.querySelector(s)}
+  function qa(s){return Array.prototype.slice.call(root.querySelectorAll(s))}
+  var st,prev="home",toastT,tap=$("tap"),sheet=$("sheet"),bd=$("bd");
+
+  function reset(){
+    st={due:4218.40,tickets:TICKETS0.map(function(x){return Object.assign({},x)}),ord:ORDERS.map(function(o){return Object.assign({},o)}),invs:INVOICES.map(function(o){return Object.assign({},o)}),pays:PAYS.slice(),sec:"home"};
+    renderInv();renderOrd();renderPay();renderTk();renderMap();closeSheet();show("home");tap.classList.remove("show");
+  }
+  function renderInv(){
+    q(".invList").innerHTML=st.invs.map(function(v,i){return '<div class="card inv" data-i="'+i+'"><div><b>'+v.id+'</b><small>'+v.per+' · '+money(v.amt)+'</small></div><span class="chip '+v.st+'">'+(v.st==="paid"?"Paid":"Due")+'</span></div>'}).join("");
+  }
+  function renderOrd(){
+    q(".ordList").innerHTML=st.ord.map(function(o,i){return '<div class="card ord" data-o="'+i+'"><div class="top"><b>'+o.id+' · '+o.what+'</b><span>'+o.site+'</span></div><div class="steps">'+
+     STAGES.map(function(s,k){return '<div class="stp'+(k<=o.stage?" done":"")+(k===o.stage&&o.stage<3?" cur":"")+'">'+s+'</div>'}).join("")+'</div></div>'}).join("");
+  }
+  function renderPay(){
+    qa(".dueAmt").forEach(function(e){e.textContent=money(st.due)});
+    qa(".dueSub").forEach(function(e){e.textContent=st.due>0?"INV-2041 · due Apr 15":"All invoices settled"});
+    qa(".payBtn,.goPay").forEach(function(b){b.disabled=st.due===0});
+    q(".payList").innerHTML=st.pays.map(function(p){return '<div class="card" style="cursor:default"><div><b>'+money(p[2])+'</b><small>'+p[0]+' · '+p[1]+'</small></div><span class="chip ok">Paid</span></div>'}).join("");
+  }
+  function renderTk(){
+    q(".tkList").innerHTML=st.tickets.map(function(t,i){return '<div class="card'+(t.fresh?" nw":"")+'" style="cursor:default"><div><b>'+t.t+'</b><small>'+t.m+'</small></div><span class="chip '+t.s+'">'+(t.s==="open"?"Open":"In progress")+'</span></div>'}).join("");
+    q(".kT").textContent=st.tickets.length;
+  }
+  function renderMap(){
+    var h='<rect width="280" height="190" fill="#0a1828"/>';
+    for(var i=0;i<10;i++)for(var j=0;j<7;j++){
+      var w=18+((i*7+j*13)%4)*3,hh=14+((i*5+j*11)%4)*2,bx=i*28+4+((j*3)%3),by=j*27+4;
+      if(by>118&&bx>40&&bx<250&&(bx*0.6+by)>205)continue;
+      h+='<rect class="blk" x="'+bx+'" y="'+by+'" width="'+w+'" height="'+hh+'" rx="2"/>';
+    }
+    h+='<path class="water" d="M0 150 C50 128 96 178 158 166 S 252 150 280 172 V190 H0Z"/><path class="water" d="M214 8 q22 -8 44 4 q10 20 -10 28 q-26 6 -36 -10z"/>';
+    h+='<rect class="park" x="112" y="62" width="40" height="26" rx="6"/>';
+    for(var x=0;x<=280;x+=28)h+='<line class="rd" x1="'+x+'" y1="0" x2="'+x+'" y2="190" stroke-width="2.5"/>';
+    for(var y=0;y<=190;y+=27)h+='<line class="rd" x1="0" y1="'+y+'" x2="280" y2="'+y+'" stroke-width="2.5"/>';
+    h+='<path class="hw" d="M0 150 L90 100 L170 62 L280 28" stroke-width="5" stroke-linecap="round"/><path d="M0 150 L90 100 L170 62 L280 28" stroke="#4a7aa8" stroke-width="1" stroke-dasharray="5 5" fill="none"/>';
+    SITES.forEach(function(s,i){h+='<g class="pn '+s.st+'" data-p="'+i+'"><circle class="rg" cx="'+s.x+'" cy="'+s.y+'" r="6" style="animation-delay:'+(i*.45)+'s"/><circle class="dot" cx="'+s.x+'" cy="'+s.y+'" r="6.5"/><circle cx="'+s.x+'" cy="'+s.y+'" r="14" fill="transparent"/><text x="'+s.x+'" y="'+(s.y-11)+'" text-anchor="middle">'+s.n.split(" ")[0]+'</text></g>'});
+    q(".map").innerHTML=h;
+    q(".siteList").innerHTML=SITES.map(function(s,i){return '<div class="site" data-p="'+i+'"><div><b>'+s.n+'</b><small>'+s.l+' lines · '+s.sv[0]+'</small></div><span class="chip '+s.st+'">'+(s.st==="deg"?"Degraded":"Online")+'</span></div>'}).join("");
+  }
+  function drawCharts(){
+    var m=["Oct","Nov","Dec","Jan","Feb","Mar"],v=[3.62,3.78,3.87,3.98,4.10,4.22],h="";
+    v.forEach(function(x,i){var bh=x/5*82,bx=14+i*41;h+='<rect class="bar'+(i===5?" last":"")+'" x="'+bx+'" y="'+(98-bh)+'" width="26" height="'+bh+'" rx="4" style="animation-delay:'+(i*.08)+'s" fill="url(#gbar'+plat+')"/><text class="ax" x="'+(bx+13)+'" y="113" text-anchor="middle">'+m[i]+'</text><text class="ax v" x="'+(bx+13)+'" y="'+(94-bh)+'" text-anchor="middle">'+x.toFixed(1)+'</text>'});
+    q(".spend .g").innerHTML=h;
+    var D=[["Voice",38,"#2dd4bf"],["Internet",30,"#60a5fa"],["Ethernet",22,"#a78bfa"],["IoT",10,"#fbbf24"]],C=2*Math.PI*36,cum=0,dh="",lg="";
+    D.forEach(function(d,i){dh+='<circle class="seg" data-len="'+(d[1]/100*C)+'" data-off="'+(cum/100*C)+'" cx="50" cy="50" r="36" stroke="'+d[2]+'" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-cum/100*C)+'" transform="rotate(-90 50 50)"/>';cum+=d[1];lg+='<li><i style="background:'+d[2]+'"></i>'+d[0]+'<span>'+d[1]+'%</span></li>'});
+    dh+='<text class="dctr" x="50" y="52">1.8 PB</text><text class="dctr2" x="50" y="62">this month</text>';
+    q(".donut").innerHTML=dh;q(".leg").innerHTML=lg;
+    setTimeout(function(){qa(".seg").forEach(function(c){var l=+c.dataset.len;c.setAttribute("stroke-dasharray",Math.max(0,l-1.5)+" "+(C-l+1.5))})},60);
+    var pts=[30,34,31,38,36,42,40,47,45,44,52,50,56,60],mn=28,mx=62,path="",x0=0;
+    pts.forEach(function(p,i){var x=i*20,y=54-(p-mn)/(mx-mn)*46;path+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1)+" "});
+    var last=pts[13],ly=54-(last-mn)/(mx-mn)*46;
+    q(".spark .g").innerHTML='<path class="sarea" d="'+path+'L260 64 L0 64Z"/><path class="sline" pathLength="1" d="'+path+'"/><circle class="sdot" cx="260" cy="'+ly.toFixed(1)+'" r="3.5"/>';
+  }
+  function show(s){
+    prev=st.sec==="payments"?prev:st.sec;st.sec=s;
+    qa(".screen").forEach(function(p){p.classList.toggle("on",p.dataset.s===s)});
+    qa(".tab").forEach(function(t){t.classList.toggle("on",t.dataset.s===(s==="payments"?"home":s))});
+    q(".atitle").textContent=TITLES[s];scr.classList.toggle("sub",s==="payments");
+    closeSheet();
+    var p=q('.screen[data-s="'+s+'"]');p.scrollTop=0;
+    if(s==="home")drawCharts();
+  }
+  function openSheet(html,after){
+    sheet.innerHTML='<div class="grab"></div><button class="x" type="button" aria-label="Close">×</button>'+html;
+    sheet.classList.add("on");bd.classList.add("on");if(after)after();
+  }
+  function closeSheet(){sheet.classList.remove("on");bd.classList.remove("on");qa(".pn.sel,.site.sel,.inv.sel").forEach(function(e){e.classList.remove("sel")})}
+  function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2600)}
+  function openInv(i){
+    var v=st.invs[i];closeSheet();q('.inv[data-i="'+i+'"]').classList.add("sel");
+    openSheet('<h3>'+v.id+' <span class="chip '+v.st+'">'+(v.st==="paid"?"Paid":"Due")+'</span></h3><div class="m">Billing period '+v.per+'</div>'+v.items.map(function(l){return '<div class="li"><span>'+l[0]+'</span><span>'+money(l[1])+'</span></div>'}).join("")+'<div class="tot"><span>Total</span><span>'+money(v.amt)+'</span></div>');
+  }
+  function openSite(i){
+    var s=SITES[i];closeSheet();
+    qa('.pn[data-p="'+i+'"],.site[data-p="'+i+'"]').forEach(function(e){e.classList.add("sel")});
+    openSheet('<h3>'+s.n+' <span class="chip '+s.st+'">'+(s.st==="deg"?"Degraded":"Online")+'</span></h3><div class="m">'+s.a+'</div><div class="tags">'+s.sv.map(function(x){return '<span class="chip">'+x+'</span>'}).join("")+'</div><div class="li"><span>Lines</span><span>'+s.l+'</span></div><div class="li"><span>Circuits</span><span>'+s.sv.filter(function(x){return /Fiber|Ethernet|Broadband/.test(x)}).length+'</span></div>');
+  }
+  function openForm(){
+    openSheet('<h3>New ticket</h3><div class="form"><label>Subject<input class="fSub" autocomplete="off" placeholder="Short summary"></label><label>Category<select class="fCat"><option>Billing</option><option>Network</option><option>Orders</option></select></label><label>Description<textarea class="fDesc" rows="3" placeholder="What is happening?"></textarea></label><button class="btn primary fGo" type="button">Submit ticket</button></div>');
+  }
+  function submitTk(){
+    var sub=(q(".fSub")||{}).value||"Question about my account",cat=q(".fCat").value,n=3311+st.tickets.length-3;
+    var tk={t:sub,m:"TKT-"+n+" · "+cat,s:"open",fresh:true};
+    st.tickets.unshift(tk);closeSheet();renderTk();toast("Ticket TKT-"+n+" created");
+    setTimeout(function(){tk.s="prog";tk.fresh=false;renderTk()},3200);
+  }
+  function advance(i){var o=st.ord[i];if(o.stage<3){o.stage++;renderOrd()}}
+  function pay(){
+    if(st.due===0)return;var a=st.due;st.due=0;st.pays.unshift(["Apr 2, 2026","ACH ...4410",a]);st.invs[0].st="paid";
+    renderPay();renderInv();toast("Payment of "+money(a)+" received");
+  }
+
+  root.addEventListener("click",function(e){
+    var t=e.target,b;
+    if((b=t.closest(".tab")))return show(b.dataset.s);
+    if(t.closest(".bk"))return show(prev);
+    if(t.closest(".goPay"))return show("payments");
+    if(t.closest(".payBtn"))return pay();
+    if((b=t.closest(".inv")))return openInv(+b.dataset.i);
+    if((b=t.closest(".ord")))return advance(+b.dataset.o);
+    if((b=t.closest(".pn,.site")))return openSite(+b.dataset.p);
+    if(t.closest(".newTk"))return openForm();
+    if(t.closest(".fGo"))return submitTk();
+    if(t.closest(".x")||t.closest(".bd"))return closeSheet();
+  });
+
+  /* autoplay helpers */
+  function ensure(el){
+    var sc=el.closest(".screen");if(!sc)return;
+    var r=el.getBoundingClientRect(),s=sc.getBoundingClientRect();
+    if(r.bottom>s.bottom-12||r.top<s.top+8)sc.scrollTo({top:sc.scrollTop+(r.top-s.top)-s.height/3,behavior:"instant"});
+  }
+  async function moveTo(el,id){
+    ensure(el);await sleep(60,id);
+    var r=el.getBoundingClientRect(),s=scr.getBoundingClientRect();
+    var x=Math.min(Math.max(r.left+r.width/2,r.left+20),r.right-10)-s.left,y=r.top+r.height/2-s.top;
+    tap.classList.add("show");tap.style.transform="translate("+x+"px,"+y+"px) scale(.7)";
+    await sleep(820,id);
+  }
+  async function press(el,id,after){
+    await moveTo(el,id);
+    tap.classList.remove("press");void tap.offsetWidth;tap.classList.add("press");
+    await sleep(160,id);el.dispatchEvent(new MouseEvent("click",{bubbles:true}));await sleep(after==null?900:after,id);
+  }
+  async function type(el,text,id){el.value="";for(var i=0;i<text.length;i++){el.value+=text[i];await sleep(30,id)}}
+  async function scrollHome(y,id){q('.screen[data-s="home"]').scrollTo({top:y,behavior:"smooth"});await sleep(1500,id)}
+
+  async function play(id){
+    reset();
+    await sleep(2000,id);
+    await scrollHome(250,id);await scrollHome(560,id);await scrollHome(0,id);
+    await press(q('.tab[data-s="invoices"]'),id,800);
+    await press(q(".inv"),id,2200);
+    await press(q(".sheet .x"),id,500);
+    await press(q('.tab[data-s="orders"]'),id,1000);
+    await press(q('.ord[data-o="0"]'),id,1300);
+    await press(q('.ord[data-o="0"]'),id,1500);
+    await press(q('.tab[data-s="home"]'),id,900);
+    await press(q(".goPay"),id,900);
+    await press(q(".payBtn"),id,2800);
+    await press(q(".bk"),id,700);
+    await press(q('.tab[data-s="locations"]'),id,1600);
+    await press(q('.pn[data-p="1"] .dot'),id,2600);
+    await press(q(".sheet .x"),id,600);
+    await press(q('.site[data-p="2"]'),id,2200);
+    await press(q(".sheet .x"),id,500);
+    await press(q('.tab[data-s="support"]'),id,900);
+    await press(q(".newTk"),id,900);
+    await press(q(".fSub"),id,100);await type(q(".fSub"),"VPN tunnel drops at Denver",id);
+    q(".fCat").value="Network";
+    await press(q(".fDesc"),id,100);await type(q(".fDesc"),"Link resets every ~20 min since Monday.",id);
+    await press(q(".fGo"),id,3900);
+    await sleep(900,id);
+  }
+  reset();
+  return {play:play,reset:reset,hideTap:function(){tap.classList.remove("show")}};
+}
+
+var apps=[createApp(document.getElementById("ph-ios"),"ios"),createApp(document.getElementById("ph-and"),"android")];
+var modeBtn=document.getElementById("mode"),status=document.getElementById("status");
+async function loop(){
+  var id=++runId;manual=false;
+  modeBtn.textContent="Take control";status.textContent="Autoplay · same app, two platforms";
+  try{while(true){await Promise.all(apps.map(function(a){return a.play(id)}))}}catch(e){if(e!=="cancel")console.error(e)}
+}
+function control(){
+  runId++;manual=true;apps.forEach(function(a){a.hideTap()});
+  modeBtn.textContent="Replay";status.textContent="You are in control · tap the tabs, rows, pins and buttons";
+}
+modeBtn.addEventListener("click",function(){manual?loop():control()});
+loop();
+})();
+</script>
+</body>
+</html>
